@@ -1,0 +1,48 @@
+name: Laporan Bug
+description: Laporkan perilaku error atau regresi pada aplikasi
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Ringkasan Masalah
+      description: Jelaskan secara singkat bug apa yang terjadi.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah Reproduksi
+      description: Tuliskan langkah pasti agar tim bisa mengulang bug ini.
+      placeholder: |
+        1. Login sebagai role ...
+        2. Buka halaman ...
+        3. Klik tombol ...
+        4. Terjadi error ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Perilaku yang Diharapkan vs Aktual
+      placeholder: |
+        - Diharapkan: ...
+        - Aktual: ...
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Lingkungan (Environment)
+      options:
+        - Lokal (dev)
+        - Staging / UAT
+        - Produksi
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshot / Log Error
+      description: Lampirkan screenshot, response HTTP, atau log (sensor token/password).

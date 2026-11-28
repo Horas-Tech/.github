@@ -1,0 +1,34 @@
+name: Permintaan Fitur
+description: Usulkan fitur baru atau peningkatan modul
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah / Kebutuhan
+      description: Masalah apa yang ingin diselesaikan dan siapa penggunanya?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Usulan Solusi
+      description: Jelaskan alur atau perilaku yang diinginkan.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Kriteria Selesai (Acceptance Criteria)
+      placeholder: |
+        - [ ] Role X dapat melakukan ...
+        - [ ] Validasi / penanganan galat saat ...
+        - [ ] Tes API / UI lolos
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Catatan Tambahan / Mockup / Referensi
+      description: Tautan desain, PRD, atau dampak ke modul lain (opsional).
