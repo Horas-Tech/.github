@@ -1,14 +1,14 @@
 # Salin berkas ini ke `.github/CODEOWNERS` di masing-masing repositori tim
 # (GitHub tidak mewariskan CODEOWNERS secara otomatis dari repo `.github` organisasi).
 #
-# Ganti `@Horas-Tech/tech-lead` atau username sesuai tim/penanggung jawab repositori.
+# Ganti `@Horas-Tech/tech-leads` atau tim/username sesuai penanggung jawab repositori.
 
 # Default owner untuk area sensitif
-/.github/workflows/     @ihsanularifinm
-/Dockerfile*            @ihsanularifinm
-/docker-compose*.yml    @ihsanularifinm
+/.github/workflows/     @Horas-Tech/tech-leads
+/Dockerfile*            @Horas-Tech/tech-leads
+/docker-compose*.yml    @Horas-Tech/tech-leads
 
 # Contoh area kritis aplikasi (sesuaikan dengan struktur folder repo):
-# /apps/api/drizzle/    @ihsanularifinm
-# /apps/api/src/db/     @ihsanularifinm
-# /packages/types/      @ihsanularifinm
+# /apps/api/drizzle/    @Horas-Tech/tech-leads
+# /apps/api/src/db/     @Horas-Tech/tech-leads
+# /packages/types/      @Horas-Tech/tech-leads
