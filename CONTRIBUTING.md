@@ -85,7 +85,7 @@ Saat membuat repositori proyek baru di organisasi **Horas-Tech**, siapkan sejak 
 1. **Alur Branch:** tentukan di `README.md` apakah repo memakai *Two-Branch Flow* (`staging` → `main`) atau *GitHub Flow* (`feat/*` → `main`).
 2. **Git Hooks Lokal:**
    - **Proyek JS/TS:** pasang `husky` + `@commitlint/cli` + `@commitlint/config-conventional`, tambah `"prepare": "husky"` di `package.json`, serta hook `.husky/commit-msg` dan `.husky/pre-commit` (blokir commit langsung ke `main`).
-   - **Proyek non-JS/TS (Go, Python, Rust, dll.):** gunakan `.githooks/` (`git config core.hooksPath .githooks`) atau `lefthook` untuk validasi pesan commit dan blokir commit langsung ke `main`.
+   - **Proyek non-JS/TS (Go, Python, Rust, dokumentasi, dll.):** salin folder [`.githooks/`](.githooks/) (`commit-msg` + `pre-commit`, *zero dependency*) ke root repo lalu aktifkan dengan `git config core.hooksPath .githooks` (atau gunakan `lefthook`).
 3. **`.github/CODEOWNERS`:** salin dari [CODEOWNERS.example](CODEOWNERS.example), arahkan area sensitif (CI, Docker, migrasi DB, auth) ke `@Horas-Tech/tech-leads`.
 4. **CI pada PR:** tambahkan `.github/workflows/ci.yml` yang menjalankan minimal `typecheck`, `lint`, dan `test` pada setiap Pull Request.
 5. **Akses Team:** berikan akses `maintain` ke `@Horas-Tech/tech-leads` dan `push` (Write) ke `@Horas-Tech/developers` sesuai kebutuhan proyek.
