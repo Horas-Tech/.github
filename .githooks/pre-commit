@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+set -e
+
+branch="$(git symbolic-ref --short HEAD 2>/dev/null || true)"
+if [ "$branch" = "main" ]; then
+  echo "ERROR: Dilarang commit langsung ke branch 'main'."
+  echo "Buat branch fitur (mis. feat/nama-fitur) atau kerja dari 'staging', lalu buka Pull Request."
+  exit 1
+fi
