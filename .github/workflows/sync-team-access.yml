@@ -1,0 +1,39 @@
+name: Sync Team Repo Access
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Assign tech-leads & developers to all repos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify ORG_ADMIN_TOKEN secret
+        env:
+          ORG_ADMIN_TOKEN: ${{ secrets.ORG_ADMIN_TOKEN }}
+        run: |
+          if [ -z "$ORG_ADMIN_TOKEN" ]; then
+            echo "::error::Secret ORG_ADMIN_TOKEN belum diatur di Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Sync all Horas-Tech repositories to teams
+        env:
+          GH_TOKEN: ${{ secrets.ORG_ADMIN_TOKEN }}
+          ORG: Horas-Tech
+        run: |
+          set -euo pipefail
+          repos=$(gh api "orgs/${ORG}/repos" --paginate --jq '.[].name')
+          count=0
+          for repo in $repos; do
+            echo "Syncing ${ORG}/${repo}..."
+            gh api "orgs/${ORG}/teams/tech-leads/repos/${ORG}/${repo}" -X PUT -f permission=maintain >/dev/null
+            gh api "orgs/${ORG}/teams/developers/repos/${ORG}/${repo}" -X PUT -f permission=push >/dev/null
+            count=$((count + 1))
+          done
+          echo "Selesai: ${count} repositori tersinkron ke tech-leads (maintain) dan developers (push)."
