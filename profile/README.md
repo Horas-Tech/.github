@@ -100,6 +100,6 @@ Sebagian besar repositori proyek klien dan produk internal kami bersifat privat;
 
 Tertarik berkolaborasi atau mendiskusikan proyek? Kunjungi **[horastech.com](https://horastech.com)**
 
-<sub>Untuk kontributor internal organisasi: <a href="../CONTRIBUTING.md">Panduan Kontribusi</a></sub>
+<sub>Untuk kontributor internal organisasi: <a href="https://github.com/Horas-Tech/.github/blob/main/CONTRIBUTING.md">Panduan Kontribusi</a></sub>
 
 </div>

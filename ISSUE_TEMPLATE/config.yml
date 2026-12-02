@@ -1,1 +1,8 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Kerja sama & pertanyaan proyek
+    url: https://horastech.com
+    about: Untuk diskusi proyek atau kerja sama, hubungi kami lewat situs Horas Tech.
+  - name: Panduan kontribusi
+    url: https://github.com/Horas-Tech/.github/blob/main/CONTRIBUTING.md
+    about: Alur branch, pull request, dan standar kerja tim.

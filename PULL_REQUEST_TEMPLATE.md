@@ -24,7 +24,8 @@
 - **Dampak / Blast radius:**
 
 ## Checklist
-- [ ] Branch dibuat dari target yang benar (`staging` untuk fitur/fix, `main` untuk hotfix)
+- [ ] Branch dibuat dari target yang benar: `staging` untuk fitur/fix di repo Two-Branch Flow, `main` untuk repo GitHub Flow dan untuk hotfix
 - [ ] Typecheck, lint, dan test lolos di lokal
 - [ ] Tidak ada kredensial, token, atau file `.env` yang ikut ter-commit
 - [ ] Jika ini `hotfix` ke `main`, sudah/akan di-merge balik ke `staging`
+- [ ] Ada minimal 1 approval dari reviewer lain sebelum merge (merge tanpa approval oleh `developers` dibatalkan otomatis oleh `branch-guard`)

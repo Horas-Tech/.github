@@ -1,0 +1,33 @@
+name: request-review
+
+# Minta review ke reviewer tetap untuk setiap PR baru. Di GitHub Free, CODEOWNERS tidak otomatis meminta review
+# di repo privat, jadi workflow ini yang menggantikannya. Isi variabel repo REVIEWERS (Settings -> Secrets and
+# variables -> Actions -> Variables) dengan akun GitHub tech lead, dipisah spasi atau koma; penulis PR dilewati.
+# pull_request_target dipakai agar token boleh meminta review untuk PR dari fork. Workflow ini hanya memanggil API
+# dan tidak pernah menjalankan kode PR.
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  request:
+    if: ${{ !github.event.pull_request.draft && vars.REVIEWERS != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Minta review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          REVIEWERS: ${{ vars.REVIEWERS }}
+        # Satu permintaan per akun: permintaan berisi beberapa akun sekaligus pernah hanya menambahkan satu.
+        run: |
+          set -uo pipefail
+          for r in ${REVIEWERS//,/ }; do
+            [ "${r,,}" = "${AUTHOR,,}" ] && continue
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pulls/$PR/requested_reviewers" -f "reviewers[]=$r" --jq '"diminta: \([.requested_reviewers[].login] | join(", "))"' \
+              || echo "::warning::tidak bisa meminta review ke $r"
+          done

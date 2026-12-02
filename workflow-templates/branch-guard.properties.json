@@ -1,0 +1,6 @@
+{
+  "name": "Horas-Tech branch-guard",
+  "description": "Batalkan push langsung atau merge tanpa approval ke main/staging (pengganti branch protection di GitHub Free).",
+  "iconName": "octicon shield-check",
+  "categories": ["Automation"]
+}

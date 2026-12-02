@@ -1,0 +1,6 @@
+{
+  "name": "Horas-Tech delete-merged-branch",
+  "description": "Hapus branch PR setelah merge tanpa ikut menghapus main/staging.",
+  "iconName": "octicon git-branch",
+  "categories": ["Automation"]
+}
