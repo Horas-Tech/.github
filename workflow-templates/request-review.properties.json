@@ -1,0 +1,6 @@
+{
+  "name": "Horas-Tech request-review",
+  "description": "Minta review otomatis ke tech lead (variabel REVIEWERS) untuk setiap PR baru.",
+  "iconName": "octicon code-review",
+  "categories": ["Automation"]
+}

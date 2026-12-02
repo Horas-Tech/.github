@@ -1,0 +1,7 @@
+{
+  "name": "Horas-Tech CI (Node + pnpm)",
+  "description": "Lint, typecheck, test, dan build dengan pnpm pada setiap PR dan push ke main/staging.",
+  "iconName": "octicon check-circle",
+  "categories": ["JavaScript", "TypeScript", "Continuous integration"],
+  "filePatterns": ["pnpm-lock.yaml$"]
+}

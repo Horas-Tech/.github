@@ -1,0 +1,5 @@
+# Skrip, hook, dan workflow dijalankan di Linux/Git Bash: selalu LF.
+*.sh text eol=lf
+.githooks/* text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

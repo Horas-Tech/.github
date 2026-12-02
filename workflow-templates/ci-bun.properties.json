@@ -1,0 +1,7 @@
+{
+  "name": "Horas-Tech CI (Bun)",
+  "description": "Typecheck dan test dengan Bun pada setiap PR dan push ke main/staging.",
+  "iconName": "octicon check-circle",
+  "categories": ["JavaScript", "TypeScript", "Continuous integration"],
+  "filePatterns": ["bun.lockb?$"]
+}

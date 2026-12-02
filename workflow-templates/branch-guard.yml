@@ -1,0 +1,23 @@
+name: branch-guard
+
+# Pengganti branch protection di GitHub Free: push ke main/staging yang tidak lewat pull request ber-approval
+# dibatalkan otomatis dan dilaporkan lewat issue. Owner org dan tech-leads (peran admin/maintain) dikecualikan.
+# Aturan lengkap: https://github.com/Horas-Tech/.github/blob/main/CONTRIBUTING.md
+# File ini dipasang otomatis oleh Horas-Tech/.github (sync-team-access); jangan dihapus. Repo yang memang tidak
+# perlu dijaga diberi topic `no-branch-guard`.
+on:
+  push:
+    branches: [main, staging]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: branch-guard-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    uses: Horas-Tech/.github/.github/workflows/branch-guard.yml@main

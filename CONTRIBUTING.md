@@ -12,8 +12,8 @@ Pilih salah satu model sesuai jenis repositori (cantumkan di `README.md` masing-
 ```text
 feat/* atau fix/*  ──(PR + CI + Review)──►  staging  ──(QA / UAT + PR)──►  main  ──►  produksi (tag vX.Y.Z)
 ```
-- **`main`**: kode produksi yang stabil. Dilarang *direct push* dan *force push*.
-- **`staging`**: tempat integrasi, QA, dan UAT sebelum naik ke `main`.
+- **`main`**: kode produksi yang stabil. Tidak boleh *direct push* maupun *force push*; dijaga oleh `branch-guard` (lihat [bagian 7](#7-penegakan-aturan-di-github-free)).
+- **`staging`**: tempat integrasi, QA, dan UAT sebelum naik ke `main`. Dijaga dengan aturan yang sama seperti `main`.
 - Buat branch kerja pendek dari `staging` untuk setiap tiket/perubahan, lalu ajukan Pull Request ke `staging`.
 
 ### B. GitHub Flow — Utilitas, Dokumentasi, Landing Page, Tool Kecil
@@ -48,7 +48,7 @@ main ──► hotfix/<singkat> ──(PR + CI)──► main ──(merge balik
 
 - Tulis pesan commit yang singkat dan manusiawi (Conventional Commits seperti `feat(auth): ...`, `fix(api): ...`, `docs: ...` atau bahasa Indonesia ringkas): jelaskan apa yang berubah, alasannya, dan hasil verifikasi nyata.
 - **Rahasia:** jangan pernah commit `.env`, kata sandi, token, atau kunci API. Dokumentasikan variabel di `.env.example`.
-- **Migrasi Basis Data:** jangan mengubah file migrasi yang sudah berjalan di produksi; selalu tambahkan migrasi baru.
+- **Migrasi Basis Data:** jangan mengubah file migrasi yang sudah berjalan di server bersama (staging/produksi); selalu tambahkan migrasi baru lewat skrip resmi repo.
 
 ---
 
@@ -59,7 +59,7 @@ Sebelum membuka PR, pastikan di lokal sudah lolos:
 2. Unit / API test yang relevan (sertakan tes baru untuk fitur/bug yang diubah).
 3. Cek tampilan UI di browser jika mengubah antarmuka (sertakan screenshot before/after di PR).
 
-PR masuk ke `main` setelah CI hijau dan minimal **1 approval** dari reviewer lain.
+PR boleh di-merge (ke `staging` maupun `main`) setelah CI hijau dan minimal **1 approval** dari reviewer selain penulis PR. Untuk anggota `developers`, aturan approval ini ditegakkan `branch-guard`: merge tanpa approval dibatalkan otomatis. Tech lead secara teknis bisa merge tanpa approval, tetapi tetap minta review kecuali hotfix darurat.
 
 ---
 
@@ -80,12 +80,52 @@ git push origin v1.1.0
 
 ## 6. Checklist Inisialisasi Repo Baru
 
-Saat membuat repositori proyek baru di organisasi **Horas-Tech**, siapkan sejak awal:
+Yang **otomatis** dikerjakan [`sync-team-access`](.github/workflows/sync-team-access.yml) (paling lambat sekitar 5 menit setelah repo dibuat):
+- akses team `@Horas-Tech/tech-leads` (`maintain`) dan `@Horas-Tech/developers` (`push`);
+- `.github/workflows/branch-guard.yml` di `main` dan `staging` (repo kosong menyusul setelah commit pertama).
 
-1. **Alur Branch:** tentukan di `README.md` apakah repo memakai *Two-Branch Flow* (`staging` → `main`) atau *GitHub Flow* (`feat/*` → `main`).
+Yang **disiapkan manual** saat membuat repositori baru:
+
+1. **Alur Branch:** tentukan di `README.md` apakah repo memakai *Two-Branch Flow* (`staging` → `main`) atau *GitHub Flow* (`feat/*` → `main`). Untuk Two-Branch Flow, buat branch `staging` dari `main`.
 2. **Git Hooks Lokal:**
-   - **Proyek JS/TS:** pasang `husky` + `@commitlint/cli` + `@commitlint/config-conventional`, tambah `"prepare": "husky"` di `package.json`, serta hook `.husky/commit-msg` dan `.husky/pre-commit` (blokir commit langsung ke `main`).
+   - **Proyek JS/TS:** pasang `husky` + `@commitlint/cli` + `@commitlint/config-conventional`, tambah `"prepare": "husky"` di `package.json`, serta hook `.husky/commit-msg` dan `.husky/pre-commit` (blokir commit langsung ke `main` dan `staging`).
    - **Proyek non-JS/TS (Go, Python, Rust, dokumentasi, dll.):** salin folder [`.githooks/`](.githooks/) (`commit-msg` + `pre-commit`, *zero dependency*) ke root repo lalu aktifkan dengan `git config core.hooksPath .githooks` (atau gunakan `lefthook`).
-3. **`.github/CODEOWNERS`:** salin dari [CODEOWNERS.example](CODEOWNERS.example), arahkan area sensitif (CI, Docker, migrasi DB, auth) ke `@Horas-Tech/tech-leads`.
-4. **CI pada PR:** tambahkan `.github/workflows/ci.yml` yang menjalankan minimal `typecheck`, `lint`, dan `test` pada setiap Pull Request.
-5. **Akses Team:** berikan akses `maintain` ke `@Horas-Tech/tech-leads` dan `push` (Write) ke `@Horas-Tech/developers` sesuai kebutuhan proyek.
+3. **Workflow dari template organisasi:** buka tab **Actions → New workflow**, bagian *By Horas-Tech*:
+   - **CI** (`ci-pnpm` atau `ci-bun`): minimal `typecheck`, `lint`, dan `test` pada setiap Pull Request;
+   - **request-review**: lalu isi variabel repo `REVIEWERS` (Settings → Secrets and variables → Actions → Variables) dengan akun tech lead;
+   - **delete-merged-branch**: dan biarkan setelan *Automatically delete head branches* **mati** (setelan itu ikut menghapus `staging`).
+4. **`.github/CODEOWNERS`:** salin dari [CODEOWNERS.example](CODEOWNERS.example), arahkan area sensitif (CI, Docker, migrasi DB, auth) ke `@Horas-Tech/tech-leads`.
+5. **`CONTRIBUTING.md` repo** (opsional): cukup berisi hal khusus repo itu (perintah dev, port, migrasi). Aturan umum mengikuti dokumen ini.
+
+---
+
+## 7. Penegakan Aturan di GitHub Free
+
+Organisasi memakai paket **GitHub Free**: *branch protection* dan *ruleset* tidak tersedia untuk repo privat, dan CODEOWNERS tidak otomatis meminta review. Penggantinya berlapis:
+
+| Lapisan | Mencegah | Bisa dilewati? |
+| :--- | :--- | :--- |
+| Hook lokal (`husky` / `.githooks`) | commit langsung ke `main`/`staging`, pesan commit tidak sesuai format | ya, dengan `--no-verify` |
+| **`branch-guard`** (server, GitHub Actions) | push langsung, *force push*, dan merge PR tanpa approval ke `main`/`staging` | hanya oleh owner org dan `tech-leads` |
+| `request-review` | PR terlewat tanpa reviewer | — |
+| Ruleset asli | repo **publik** (mis. `.github`) memakai ruleset GitHub sungguhan | owner org |
+
+Cara kerja `branch-guard`: setiap push ke `main`/`staging` diperiksa. Bila tidak berasal dari PR yang punya minimal 1 approval (dan pelakunya bukan owner/tech lead), perubahan itu **dibatalkan otomatis** dengan commit `revert:` (atau branch dikembalikan ke posisi sebelumnya untuk *force push*), lalu dibuat issue yang menandai pelaku dan `@Horas-Tech/tech-leads`. Commit aslinya tidak hilang; cara mengajukannya ulang lewat PR tertulis di issue tersebut.
+
+Batasannya, karena pemeriksaan terjadi **sesudah** push:
+- tombol *Merge* tetap bisa diklik; pembatalan baru terjadi beberapa detik kemudian;
+- workflow lain yang terpicu push yang sama (mis. build image di `main`) bisa sempat berjalan. Jalankan ulang workflow tersebut setelah pembatalan bila perlu;
+- penghapusan branch `staging` tidak dicegah;
+- repo yang sengaja tidak dijaga diberi topic `no-branch-guard`.
+
+Pemeliharaan: `sync-team-access` memakai secret `ORG_ADMIN_TOKEN` (PAT owner org, scope `admin:org`, `repo`, `workflow`). Workflow itu membuka issue di repo ini 14 hari sebelum token kedaluwarsa.
+
+---
+
+## 8. Standar Teknis Umum
+
+- **Package manager:** proyek Node/TypeScript memakai `pnpm` (kecuali repo yang memang berbasis Bun). Jangan commit `package-lock.json` atau `yarn.lock` di repo `pnpm`.
+- **Port lokal:** pakai port bawaan layanan (PostgreSQL 5432, Redis 6379, MySQL 3306, API 3000, Vite 5173, dst.). Kalau sudah terpakai, naik satu (5432 → 5433 → …), bukan angka acak. Skrip dev sebaiknya mencari port kosong sendiri dan menampilkan alamat lengkapnya di log.
+- **Kredensial bersama** (DB staging, token, akun uji) dibagikan lewat jalur privat, tidak lewat repo, issue, atau grup chat terbuka.
+- **Data uji dan contoh** memakai nama berbasis peran (`user-admin1`, `user-operator1`), bukan nama orang atau klien sungguhan.
+- **CI merah tidak di-merge.** Jangan mematikan atau melewati pemeriksaan agar CI hijau; perbaiki penyebabnya atau diskusikan di PR.

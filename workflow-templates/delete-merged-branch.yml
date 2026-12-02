@@ -1,0 +1,26 @@
+name: delete-merged-branch
+
+# Hapus branch pull request setelah di-merge. Setelan GitHub "Automatically delete head branches" sengaja dimatikan:
+# setelan itu juga akan menghapus staging saat PR staging -> main di-merge. main dan staging tidak pernah dihapus di sini.
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  delete:
+    if: >-
+      github.event.pull_request.merged
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.head.ref != 'main'
+      && github.event.pull_request.head.ref != 'staging'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hapus branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        # 422/404: sudah terhapus (manual, atau lewat gh pr merge --delete-branch).
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" || echo "branch $BRANCH sudah tidak ada"

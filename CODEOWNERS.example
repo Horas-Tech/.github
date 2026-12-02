@@ -1,6 +1,10 @@
 # Salin berkas ini ke `.github/CODEOWNERS` di masing-masing repositori tim
 # (GitHub tidak mewariskan CODEOWNERS secara otomatis dari repo `.github` organisasi).
 #
+# Catatan GitHub Free: di repo privat CODEOWNERS tidak otomatis meminta review dan tidak bisa dijadikan syarat merge.
+# Berkas ini tetap berguna sebagai penanda penanggung jawab; permintaan review otomatis memakai template workflow
+# `request-review` (Actions -> New workflow -> By Horas-Tech).
+#
 # Ganti `@Horas-Tech/tech-leads` atau tim/username sesuai penanggung jawab repositori.
 
 # Default owner untuk area sensitif

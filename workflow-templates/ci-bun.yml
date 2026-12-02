@@ -1,0 +1,27 @@
+name: ci
+
+# CI standar repo Bun: typecheck dan test pada setiap PR dan push ke main/staging. Sesuaikan nama skrip
+# (mis. check-types) dan tambahkan service database bila tes membutuhkannya.
+on:
+  pull_request:
+    branches: [$default-branch, staging]
+  push:
+    branches: [$default-branch, staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test

@@ -2,8 +2,11 @@
 set -e
 
 branch="$(git symbolic-ref --short HEAD 2>/dev/null || true)"
-if [ "$branch" = "main" ]; then
-  echo "ERROR: Dilarang commit langsung ke branch 'main'."
-  echo "Buat branch fitur (mis. feat/nama-fitur) atau kerja dari 'staging', lalu buka Pull Request."
-  exit 1
-fi
+case "$branch" in
+  main|staging)
+    echo "ERROR: Dilarang commit langsung ke branch '$branch'."
+    echo "Buat branch kerja (mis. feat/nama-fitur) dari 'staging' (atau 'main' di repo GitHub Flow), lalu buka Pull Request."
+    echo "Push langsung ke '$branch' juga akan dibatalkan otomatis oleh branch-guard di GitHub."
+    exit 1
+    ;;
+esac
