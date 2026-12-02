@@ -108,7 +108,7 @@ Organisasi memakai paket **GitHub Free**: *branch protection* dan *ruleset* tida
 | Hook lokal (`husky` / `.githooks`) | commit langsung ke `main`/`staging`, pesan commit tidak sesuai format | ya, dengan `--no-verify` |
 | **`branch-guard`** (server, GitHub Actions) | push langsung, *force push*, dan merge PR tanpa approval ke `main`/`staging` | hanya oleh owner org dan `tech-leads` |
 | `request-review` | PR terlewat tanpa reviewer | — |
-| Ruleset asli | repo **publik** (mis. `.github`) memakai ruleset GitHub sungguhan | owner org |
+| Ruleset asli (repo **publik**: `.github`, `museum-perkebunan-indonesia`) | push langsung, *force push*, dan hapus `main`/`staging` ditolak GitHub sebelum terjadi; merge wajib 1 approval | owner org kapan saja; `tech-leads` hanya lewat PR (boleh merge tanpa approval) |
 
 Cara kerja `branch-guard`: setiap push ke `main`/`staging` diperiksa. Bila tidak berasal dari PR yang punya minimal 1 approval (dan pelakunya bukan owner/tech lead), perubahan itu **dibatalkan otomatis** dengan commit `revert:` (atau branch dikembalikan ke posisi sebelumnya untuk *force push*), lalu dibuat issue yang menandai pelaku dan `@Horas-Tech/tech-leads`. Commit aslinya tidak hilang; cara mengajukannya ulang lewat PR tertulis di issue tersebut.
 
