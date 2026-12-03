@@ -1,0 +1,74 @@
+name: cek-versi-major
+
+# Pengingat tiga bulanan: daftar library yang punya versi major baru (tanpa PR otomatis, lihat
+# dependabot.example.yml). Membaca setiap folder yang punya pnpm-lock.yaml dengan `pnpm outdated`
+# (cukup lockfile, tanpa install), lalu membuka satu issue per periode. Issue yang sudah ada diperbarui;
+# bila tidak ada versi major baru, tidak ada issue. Tambalan keamanan tetap lewat Dependabot.
+on:
+  schedule:
+    - cron: "0 0 1 1,4,7,10 *" # 07:00 WIB tanggal 1 Januari, April, Juli, Oktober
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Kumpulkan versi major baru
+        run: |
+          : > outdated.jsonl
+          for lock in $(find . -name pnpm-lock.yaml -not -path '*/node_modules/*' | sort); do
+            dir=$(dirname "$lock")
+            pm=$(node -p "require('$dir/package.json').packageManager || 'pnpm@latest'" 2>/dev/null || echo pnpm@latest)
+            json=$(cd "$dir" && npx --yes "${pm%%+*}" outdated --format json 2>/dev/null || true)
+            [ -n "$json" ] && printf '%s\t%s\n' "${dir#./}" "$json" | tr -d '\n' >> outdated.jsonl && echo >> outdated.jsonl
+          done
+          node - <<'JS'
+          const fs = require("fs");
+          const major = (v) => Number(String(v).replace(/^[^\d]*/, "").split(".")[0]);
+          const rows = [];
+          for (const line of fs.readFileSync("outdated.jsonl", "utf8").split("\n").filter(Boolean)) {
+            const tab = line.indexOf("\t");
+            const dir = line.slice(0, tab) || ".";
+            let data = {};
+            try { data = JSON.parse(line.slice(tab + 1)); } catch { continue; }
+            for (const [name, d] of Object.entries(data)) {
+              if (!d.current || !d.latest || name === "pnpm" || String(d.latest).includes("-")) continue; // lewati pra-rilis (rc, beta)
+              if (major(d.latest) > major(d.current))
+                rows.push(`| \`${dir}\` | [\`${name}\`](https://www.npmjs.com/package/${name}?activeTab=versions) | ${d.current} | **${d.latest}** | ${d.dependencyType === "dependencies" ? "runtime" : "dev"} |`);
+            }
+          }
+          if (!rows.length) { console.log("Tidak ada versi major baru."); process.exit(0); }
+          const body = [
+            "Pengingat tiga bulanan: library berikut punya **versi major baru**. Tidak mendesak (tambalan keamanan tetap datang lewat Dependabot), tetapi jangan tertinggal terlalu jauh: versi lama lama-lama tidak dirawat lagi.",
+            "",
+            "| Folder | Library | Sekarang | Terbaru | Jenis |",
+            "| --- | --- | --- | --- | --- |",
+            ...rows,
+            "",
+            "**Untuk tech lead:** baca changelog yang relevan, lalu pindahkan yang mau dikerjakan ke kolom *Siap* sebagai checklist bertahap (satu library = satu PR, dari yang paling ringan). Sisanya boleh ditunda; tutup issue ini setelah diputuskan.",
+          ].join("\n");
+          fs.writeFileSync("issue.md", body);
+          console.log(`${rows.length} library punya versi major baru.`);
+          JS
+      - name: Buka atau perbarui issue
+        if: hashFiles('issue.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Cek versi major dependensi ($(TZ=Asia/Jakarta date +%Y-%m))"
+          num=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --body-file issue.md
+            echo "Issue #$num diperbarui."
+          else
+            label=$(gh label list --search devops --json name --jq '.[] | select(.name == "devops") | .name')
+            gh issue create --title "$title" --body-file issue.md ${label:+--label "$label"}
+          fi

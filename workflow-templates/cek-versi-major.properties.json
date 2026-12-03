@@ -1,0 +1,7 @@
+{
+  "name": "Horas-Tech cek versi major (pnpm)",
+  "description": "Tiap tiga bulan membuka issue berisi library yang punya versi major baru, sebagai pengingat perawatan.",
+  "iconName": "octicon calendar",
+  "categories": ["JavaScript", "TypeScript"],
+  "filePatterns": ["pnpm-lock.yaml$"]
+}
