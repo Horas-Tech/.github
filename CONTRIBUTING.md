@@ -78,19 +78,19 @@ gh pr ready   # saat sudah siap direview
 
 Pertanyaan dan perubahan rencana ditulis di issue atau PR, bukan hanya di chat.
 
-### Papan kerja
+### Board
 
-Semua issue dan PR dipantau di papan organisasi: **https://github.com/orgs/Horas-Tech/projects/1**.
+Semua issue dan PR dipantau di board organisasi: **https://github.com/orgs/Horas-Tech/projects/1**.
 
 | Kolom | Artinya | Pindahnya |
 | :--- | :--- | :--- |
 | **Backlog** | Ide atau tugas yang belum jelas | Tech lead / PM |
-| **Siap** | Kriteria selesai jelas, menunggu dikerjakan | Otomatis saat issue masuk papan |
+| **Siap** | Kriteria selesai jelas, menunggu dikerjakan | Otomatis saat issue masuk board |
 | **Dikerjakan** | Sudah ada pemegang dan draft PR | Otomatis saat PR menautkan issue |
 | **Direview** | PR sudah *Ready for review* | Digeser pembuat PR |
 | **Selesai** | PR sudah masuk `staging` | Otomatis saat PR di-merge |
 
-Repo yang belum otomatis masuk papan: buka issue/PR → panel kanan **Projects** → pilih **Horas-Tech**. Filter berguna: `assignee:@me`, `repo:Horas-Tech/<nama-repo>`.
+Repo yang belum otomatis masuk board: buka issue/PR → panel kanan **Projects** → pilih **Horas-Tech**. Filter berguna: `assignee:@me`, `repo:Horas-Tech/<nama-repo>`.
 
 ### Komunikasi
 
@@ -164,7 +164,7 @@ Yang **disiapkan manual** saat membuat repositori baru:
    - **cek-versi-major**: pengingat tiga bulanan versi major baru (repo pnpm);
    - **delete-merged-branch**: dan biarkan setelan *Automatically delete head branches* **mati** (setelan itu ikut menghapus `staging`).
 4. **`.github/CODEOWNERS`:** salin dari [CODEOWNERS.example](CODEOWNERS.example), arahkan area sensitif (CI, Docker, migrasi DB, auth) ke `@Horas-Tech/tech-leads`.
-5. **Papan kerja:** tambahkan repo ke papan [Horas-Tech](https://github.com/orgs/Horas-Tech/projects/1), lalu pecah rencana jadi issue (satu issue besar per fase, tugas kecil sebagai *sub-issue*, *milestone* bila ada target tanggal). Issue fondasi (struktur repo, CI, skrip dev, akun bawaan) dikerjakan tech lead sebelum tim mulai.
+5. **Board:** tambahkan repo ke board [Horas-Tech](https://github.com/orgs/Horas-Tech/projects/1), lalu pecah rencana jadi issue (satu issue besar per fase, tugas kecil sebagai *sub-issue*, *milestone* bila ada target tanggal). Issue fondasi (struktur repo, CI, skrip dev, akun bawaan) dikerjakan tech lead sebelum tim mulai.
 6. **Dependabot:** salin [dependabot.example.yml](dependabot.example.yml) ke `.github/dependabot.yml` dan sesuaikan `directories`. Tambalan keamanan digabung satu PR per folder, pembaruan minor/patch sebulan sekali, versi major tidak dibuatkan PR rutin.
 7. **`CONTRIBUTING.md` repo** (opsional): cukup berisi hal khusus repo itu (perintah dev, port, migrasi). Aturan umum mengikuti dokumen ini.
 
