@@ -12,7 +12,7 @@ Pilih salah satu model sesuai jenis repositori (cantumkan di `README.md` masing-
 ```text
 feat/* atau fix/*  ──(PR + CI + Review)──►  staging  ──(QA / UAT + PR)──►  main  ──►  produksi (tag vX.Y.Z)
 ```
-- **`main`**: kode produksi yang stabil. Tidak boleh *direct push* maupun *force push*; dijaga oleh `branch-guard` (lihat [bagian 7](#7-penegakan-aturan-di-github-free)).
+- **`main`**: kode produksi yang stabil. Tidak boleh *direct push* maupun *force push*; dijaga oleh `branch-guard` (lihat [bagian 8](#8-penegakan-aturan-di-github-free)).
 - **`staging`**: tempat integrasi, QA, dan UAT sebelum naik ke `main`. Dijaga dengan aturan yang sama seperti `main`.
 - Buat branch kerja pendek dari `staging` untuk setiap tiket/perubahan, lalu ajukan Pull Request ke `staging`.
 
@@ -52,7 +52,35 @@ main ──► hotfix/<singkat> ──(PR + CI)──► main ──(merge balik
 
 ---
 
-## 4. Pull Request & Verifikasi
+## 4. Alur Tugas: Issue → Draft PR → Review → Merge
+
+Setiap pekerjaan berawal dari **GitHub issue**, supaya kebutuhan, diskusi, dan keputusannya tercatat di satu tempat (bukan tercecer di chat).
+
+1. **Issue dibuat** (pakai template *Fitur* atau *Bug*): kebutuhan dari sisi pemakai, acuan, dan **kriteria selesai**. Diberi label dan di-*assign* ke pemegangnya.
+2. **Pemegang mengonfirmasi** dengan komentar singkat di issue: "saya kerjakan", plus rencana bila akan dipecah ke beberapa PR.
+3. **Branch dan draft PR sejak commit pertama**: `feat/<slug>` atau `fix/<slug>` dari `staging` (atau `main` di repo GitHub Flow), lalu buka **draft PR** walau baru sedikit, dengan `Closes #<nomor issue>` di deskripsinya.
+4. **Push setiap hari** ke draft PR, supaya progres terlihat dan bisa dikomentari lebih awal. Draft tidak bisa di-merge dan belum memanggil reviewer.
+5. **Ready for review** setelah CI hijau dan sudah dites sendiri. Workflow `request-review` memanggil tech lead.
+6. **Tech lead me-review**: *Request changes* bila ada yang wajib diubah, *Approve* bila layak.
+7. **Pembuat PR yang merge** ke `staging` (squash) setelah approve. Bila pembuatnya tidak ada, tech lead boleh merge PR yang sudah di-approve dan hijau.
+8. **Rilis `staging` → `main`** dilakukan tech lead/owner (merge commit, lalu tag versi).
+
+```bash
+git switch staging && git pull
+git switch -c feat/nama-fitur
+# ... commit pertama ...
+git push -u origin feat/nama-fitur
+gh pr create --draft --base staging --title "feat: ..." --body "Closes #34"
+gh pr ready   # saat sudah siap direview
+```
+
+> **Catatan `Closes #n`:** GitHub hanya menutup issue otomatis saat PR di-merge ke **branch default** repo. Repo Two-Branch Flow sebaiknya menjadikan `staging` branch default (Settings → General → Default branch), supaya PR otomatis mengarah ke `staging` dan issue tertutup begitu PR-nya masuk. Selama branch default masih `main`, tutup issue secara manual setelah PR masuk `staging`.
+
+Pertanyaan dan perubahan rencana ditulis di issue atau PR, bukan hanya di chat.
+
+---
+
+## 5. Pull Request & Verifikasi
 
 Sebelum membuka PR, pastikan di lokal sudah lolos:
 1. Typecheck & lint (`tsc`, `eslint`, dsb. sesuai stack repo).
@@ -63,7 +91,7 @@ PR boleh di-merge (ke `staging` maupun `main`) setelah CI hijau dan minimal **1 
 
 ---
 
-## 5. Rilis & Versioning (SemVer)
+## 6. Rilis & Versioning (SemVer)
 
 Setiap merge produksi ke `main` ditandai dengan Git tag (`vMAJOR.MINOR.PATCH`):
 - `v1.0.1` (*patch*): perbaikan bug / hotfix.
@@ -78,7 +106,7 @@ git push origin v1.1.0
 
 ---
 
-## 6. Checklist Inisialisasi Repo Baru
+## 7. Checklist Inisialisasi Repo Baru
 
 Yang **otomatis** dikerjakan [`sync-team-access`](.github/workflows/sync-team-access.yml) (paling lambat sekitar 5 menit setelah repo dibuat):
 - akses team `@Horas-Tech/tech-leads` (`maintain`) dan `@Horas-Tech/developers` (`push`);
@@ -86,7 +114,7 @@ Yang **otomatis** dikerjakan [`sync-team-access`](.github/workflows/sync-team-ac
 
 Yang **disiapkan manual** saat membuat repositori baru:
 
-1. **Alur Branch:** tentukan di `README.md` apakah repo memakai *Two-Branch Flow* (`staging` → `main`) atau *GitHub Flow* (`feat/*` → `main`). Untuk Two-Branch Flow, buat branch `staging` dari `main`.
+1. **Alur Branch:** tentukan di `README.md` apakah repo memakai *Two-Branch Flow* (`staging` → `main`) atau *GitHub Flow* (`feat/*` → `main`). Untuk Two-Branch Flow, buat branch `staging` dari `main` dan jadikan `staging` branch default.
 2. **Git Hooks Lokal:**
    - **Proyek JS/TS:** pasang `husky` + `@commitlint/cli` + `@commitlint/config-conventional`, tambah `"prepare": "husky"` di `package.json`, serta hook `.husky/commit-msg` dan `.husky/pre-commit` (blokir commit langsung ke `main` dan `staging`).
    - **Proyek non-JS/TS (Go, Python, Rust, dokumentasi, dll.):** salin folder [`.githooks/`](.githooks/) (`commit-msg` + `pre-commit`, *zero dependency*) ke root repo lalu aktifkan dengan `git config core.hooksPath .githooks` (atau gunakan `lefthook`).
@@ -99,7 +127,7 @@ Yang **disiapkan manual** saat membuat repositori baru:
 
 ---
 
-## 7. Penegakan Aturan di GitHub Free
+## 8. Penegakan Aturan di GitHub Free
 
 Organisasi memakai paket **GitHub Free**: *branch protection* dan *ruleset* tidak tersedia untuk repo privat, dan CODEOWNERS tidak otomatis meminta review. Penggantinya berlapis:
 
@@ -122,7 +150,7 @@ Pemeliharaan: `sync-team-access` memakai secret `ORG_ADMIN_TOKEN` (PAT owner org
 
 ---
 
-## 8. Standar Teknis Umum
+## 9. Standar Teknis Umum
 
 - **Package manager:** proyek Node/TypeScript memakai `pnpm` (kecuali repo yang memang berbasis Bun). Jangan commit `package-lock.json` atau `yarn.lock` di repo `pnpm`.
 - **Port lokal:** pakai port bawaan layanan (PostgreSQL 5432, Redis 6379, MySQL 3306, API 3000, Vite 5173, dst.). Kalau sudah terpakai, naik satu (5432 → 5433 → …), bukan angka acak. Skrip dev sebaiknya mencari port kosong sendiri dan menampilkan alamat lengkapnya di log.

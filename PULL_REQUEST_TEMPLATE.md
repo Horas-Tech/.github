@@ -1,5 +1,7 @@
 ## Ringkasan Perubahan
-<!-- Jelaskan singkat apa yang berubah dan alasannya. Tautkan issue/tiket terkait, mis. Closes #12 -->
+<!-- Jelaskan singkat apa yang berubah dan alasannya. -->
+
+Closes #<!-- nomor issue -->
 
 
 ## Jenis Perubahan
@@ -24,6 +26,7 @@
 - **Dampak / Blast radius:**
 
 ## Checklist
+- [ ] PR menautkan issue (`Closes #n`); draft PR dibuka sejak commit pertama
 - [ ] Branch dibuat dari target yang benar: `staging` untuk fitur/fix di repo Two-Branch Flow, `main` untuk repo GitHub Flow dan untuk hotfix
 - [ ] Typecheck, lint, dan test lolos di lokal
 - [ ] Tidak ada kredensial, token, atau file `.env` yang ikut ter-commit
