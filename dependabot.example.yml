@@ -15,6 +15,11 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    # Versi major tidak dibuatkan PR rutin: catat sebagai issue dan kerjakan bertahap.
+    # Tambalan keamanan tetap dibuat walau ada di versi major (ignore ini hanya untuk pembaruan rutin).
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       # Tambalan keamanan: semua library yang punya peringatan, satu PR per folder.
       keamanan:
@@ -24,9 +29,4 @@ updates:
       minor-patch:
         applies-to: version-updates
         update-types: [minor, patch]
-        patterns: ["*"]
-      # Versi major bisa merusak: dipisah, jangan di-merge tanpa issue dan tes.
-      major:
-        applies-to: version-updates
-        update-types: [major]
         patterns: ["*"]
