@@ -1,0 +1,32 @@
+# Contoh konfigurasi Dependabot untuk repo Horas-Tech.
+# Salin ke .github/dependabot.yml di repo, lalu sesuaikan `directories`
+# dengan folder yang punya package.json (mis. ["/backend", "/frontend"]).
+# PR mengarah ke branch default repo (staging untuk Two-Branch Flow).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/"]
+    schedule:
+      interval: monthly
+      day: monday
+      time: "07:00"
+      timezone: Asia/Jakarta
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      # Tambalan keamanan: semua library yang punya peringatan, satu PR per folder.
+      keamanan:
+        applies-to: security-updates
+        patterns: ["*"]
+      # Pembaruan rutin yang aman (minor/patch): satu PR per folder, sebulan sekali.
+      minor-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+        patterns: ["*"]
+      # Versi major bisa merusak: dipisah, jangan di-merge tanpa issue dan tes.
+      major:
+        applies-to: version-updates
+        update-types: [major]
+        patterns: ["*"]

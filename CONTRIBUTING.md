@@ -122,6 +122,7 @@ PR boleh di-merge (ke `staging` maupun `main`) setelah CI hijau dan minimal **1 
 PR berjudul `chore(deps): bump ...` dari `dependabot[bot]` dibuat otomatis oleh GitHub saat ada versi baru library yang menambal celah keamanan. Isinya hanya perubahan versi di `package.json` dan lockfile.
 
 - Tech lead yang menanganinya, tidak perlu issue.
+- Dengan `.github/dependabot.yml` dari [contoh organisasi](dependabot.example.yml), PR bot digabung per folder: `keamanan`, `minor-patch` (bulanan), dan `major`.
 - Versi *patch*/*minor* dengan CI hijau: cek sekilas changelog di deskripsi PR, approve, lalu merge (squash).
 - Versi *major* atau CI merah: jangan langsung merge. Buat issue, tes di lokal, perbaiki kode yang terdampak.
 - Biarkan saja PR yang tidak relevan: Dependabot menutupnya sendiri bila sudah tidak diperlukan, atau komentari `@dependabot ignore this major version` untuk menolaknya. Bila banyak PR menumpuk, lebih baik satu issue "perbarui dependensi" daripada merge satu per satu tanpa tes.
@@ -163,7 +164,8 @@ Yang **disiapkan manual** saat membuat repositori baru:
    - **delete-merged-branch**: dan biarkan setelan *Automatically delete head branches* **mati** (setelan itu ikut menghapus `staging`).
 4. **`.github/CODEOWNERS`:** salin dari [CODEOWNERS.example](CODEOWNERS.example), arahkan area sensitif (CI, Docker, migrasi DB, auth) ke `@Horas-Tech/tech-leads`.
 5. **Papan kerja:** tambahkan repo ke papan [Horas-Tech](https://github.com/orgs/Horas-Tech/projects/1), lalu pecah rencana jadi issue (satu issue besar per fase, tugas kecil sebagai *sub-issue*, *milestone* bila ada target tanggal). Issue fondasi (struktur repo, CI, skrip dev, akun bawaan) dikerjakan tech lead sebelum tim mulai.
-6. **`CONTRIBUTING.md` repo** (opsional): cukup berisi hal khusus repo itu (perintah dev, port, migrasi). Aturan umum mengikuti dokumen ini.
+6. **Dependabot:** salin [dependabot.example.yml](dependabot.example.yml) ke `.github/dependabot.yml` dan sesuaikan `directories`. Tambalan keamanan digabung satu PR per folder, pembaruan minor/patch sebulan sekali, versi major dipisah.
+7. **`CONTRIBUTING.md` repo** (opsional): cukup berisi hal khusus repo itu (perintah dev, port, migrasi). Aturan umum mengikuti dokumen ini.
 
 ---
 
