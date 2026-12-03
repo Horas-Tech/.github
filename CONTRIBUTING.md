@@ -62,7 +62,7 @@ Setiap pekerjaan berawal dari **GitHub issue**, supaya kebutuhan, diskusi, dan k
 4. **Push setiap hari** ke draft PR, supaya progres terlihat dan bisa dikomentari lebih awal. Draft tidak bisa di-merge dan belum memanggil reviewer.
 5. **Ready for review** setelah CI hijau dan sudah dites sendiri. Workflow `request-review` memanggil tech lead.
 6. **Tech lead me-review**: *Request changes* bila ada yang wajib diubah, *Approve* bila layak.
-7. **Pembuat PR yang merge** ke `staging` (squash) setelah approve. Bila pembuatnya tidak ada, tech lead boleh merge PR yang sudah di-approve dan hijau.
+7. **Merge ke `staging`** (squash) setelah approve dan CI hijau, oleh **pembuat PR atau reviewer**. Pembuat PR yang belum mau PR-nya di-merge (menunggu PR lain, perlu dikabarkan ke frontend, dsb.) memberi label **`terhambat`** dan menulis alasannya di deskripsi; selama label itu ada, reviewer tidak me-merge.
 8. **Rilis `staging` → `main`** dilakukan tech lead/owner (merge commit, lalu tag versi).
 
 ```bash
