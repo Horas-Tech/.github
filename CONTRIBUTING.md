@@ -84,13 +84,27 @@ Semua issue dan PR dipantau di board organisasi: **https://github.com/orgs/Horas
 
 | Kolom | Artinya | Pindahnya |
 | :--- | :--- | :--- |
-| **Backlog** | Ide atau tugas yang belum jelas | Tech lead / PM |
-| **Ready** | Kriteria selesai jelas, menunggu dikerjakan | Otomatis saat issue masuk board |
+| **Backlog** | Ide atau tugas yang belum jelas, belum boleh diambil | Tech lead / PM |
+| **Ready** | Kriteria selesai jelas, siap diambil | Otomatis saat issue masuk board |
 | **In Progress** | Sudah ada pemegang dan draft PR | Otomatis saat PR menautkan issue |
 | **In Review** | PR sudah *Ready for review* | Digeser pembuat PR |
 | **Done** | PR sudah masuk `staging` | Otomatis saat PR di-merge |
 
+Kartu fase dengan bar progres (label `fase`) adalah **issue induk**: yang diambil sub-issue **[BE]** / **[FE]**-nya. Ikon merah di kartu artinya *blocked by* issue lain.
+
 Repo yang belum otomatis masuk board: buka issue/PR → panel kanan **Projects** → pilih **Horas-Tech**. Filter berguna: `assignee:@me`, `repo:Horas-Tech/<nama-repo>`.
+
+### Fitur backend + frontend
+
+Satu fitur = issue induk dengan sub-issue **[BE]** dan **[FE]**; sub-issue FE ditandai *blocked by* sub-issue BE.
+
+1. BE menulis **kontrak API** dulu (endpoint + contoh request/response JSON) di komentar issue atau draft PR dokumen API (contoh: `backend/docs/handover-api-for-frontend.md` di CTD).
+2. FE ikut mengecek kontraknya; setelah sepakat, FE boleh menyiapkan tampilan.
+3. PR BE masuk `staging` lebih dulu.
+4. FE membuat branch dari `staging` setelah PR BE masuk (bukan dari branch BE), lalu PR FE menyusul. Bila terpaksa mulai dari branch BE, rebase ke `staging` setelah PR BE di-merge supaya commit BE tidak terbawa dua kali.
+5. Fitur dicoba di server uji dengan beberapa role setelah keduanya masuk.
+
+Isi issue yang tidak jelas atau tidak cocok dibahas di komentar issue, lalu isi issue diperbarui sesuai kesepakatan.
 
 ### Komunikasi
 
