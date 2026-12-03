@@ -1,0 +1,12 @@
+[
+  { "name": "bug", "color": "d73a4a", "description": "Ada yang tidak berjalan semestinya" },
+  { "name": "enhancement", "color": "a2eeef", "description": "Fitur baru atau peningkatan" },
+  { "name": "documentation", "color": "0075ca", "description": "Dokumentasi" },
+  { "name": "backend", "color": "5319e7", "description": "Area backend / API" },
+  { "name": "frontend", "color": "1d76db", "description": "Area frontend / tampilan" },
+  { "name": "database", "color": "006b75", "description": "Skema, migrasi, atau data" },
+  { "name": "devops", "color": "0e8a16", "description": "CI, deploy, atau server" },
+  { "name": "prioritas: tinggi", "color": "b60205", "description": "Kerjakan lebih dulu" },
+  { "name": "prioritas: rendah", "color": "c5def5", "description": "Boleh menunggu" },
+  { "name": "terhambat", "color": "fbca04", "description": "Menunggu keputusan atau pekerjaan lain" }
+]

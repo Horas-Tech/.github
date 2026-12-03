@@ -1,0 +1,43 @@
+name: Sync Labels & Dependabot
+
+# Sekali sehari (dan lewat tombol Run workflow), untuk semua repo Horas-Tech yang tidak diarsipkan:
+#   1. buat label standar dari labels.json yang belum ada (label yang sudah ada tidak diubah);
+#   2. nyalakan Dependabot alerts dan security updates (PR otomatis bila ada library rentan).
+# Dipisah dari sync-team-access supaya jadwal 5 menitan tetap ringan.
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.ORG_ADMIN_TOKEN }}
+      ORG: Horas-Tech
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Labels and Dependabot
+        run: |
+          set -uo pipefail
+          gh api "orgs/${ORG}/repos" --paginate --jq '.[] | select(.archived | not) | .name' |
+          while read -r repo; do
+            have="$(gh api "repos/${ORG}/${repo}/labels?per_page=100" --paginate --jq '.[].name' | tr '[:upper:]' '[:lower:]')"
+            jq -c '.[]' labels.json | while read -r l; do
+              name="$(jq -r .name <<<"$l")"
+              grep -qxF "$(tr '[:upper:]' '[:lower:]' <<<"$name")" <<<"$have" && continue
+              gh label create "$name" -R "${ORG}/${repo}" --color "$(jq -r .color <<<"$l")" \
+                --description "$(jq -r .description <<<"$l")" >/dev/null && echo "Label ${repo}: ${name}"
+            done
+            gh api -X PUT "repos/${ORG}/${repo}/vulnerability-alerts" >/dev/null 2>&1 \
+              || echo "::warning::Dependabot alerts gagal dinyalakan di ${repo}"
+            gh api -X PUT "repos/${ORG}/${repo}/automated-security-fixes" >/dev/null 2>&1 \
+              || echo "::warning::Dependabot security updates gagal dinyalakan di ${repo}"
+          done
+          echo "Selesai."
