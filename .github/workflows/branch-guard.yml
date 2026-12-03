@@ -1,7 +1,7 @@
 name: branch-guard (reusable)
 
 # Dipanggil oleh .github/workflows/branch-guard.yml di setiap repo Horas-Tech (dipasang otomatis oleh
-# sync-team-access). Logikanya ada di scripts/branch-guard.sh; penjelasan aturannya di CONTRIBUTING.md bagian 7.
+# sync-team-access). Logikanya ada di scripts/branch-guard.sh; penjelasan aturannya di CONTRIBUTING.md bagian 8.
 on:
   workflow_call:
     inputs:
