@@ -85,10 +85,10 @@ Semua issue dan PR dipantau di board organisasi: **https://github.com/orgs/Horas
 | Kolom | Artinya | Pindahnya |
 | :--- | :--- | :--- |
 | **Backlog** | Ide atau tugas yang belum jelas | Tech lead / PM |
-| **Siap** | Kriteria selesai jelas, menunggu dikerjakan | Otomatis saat issue masuk board |
-| **Dikerjakan** | Sudah ada pemegang dan draft PR | Otomatis saat PR menautkan issue |
-| **Direview** | PR sudah *Ready for review* | Digeser pembuat PR |
-| **Selesai** | PR sudah masuk `staging` | Otomatis saat PR di-merge |
+| **Ready** | Kriteria selesai jelas, menunggu dikerjakan | Otomatis saat issue masuk board |
+| **In Progress** | Sudah ada pemegang dan draft PR | Otomatis saat PR menautkan issue |
+| **In Review** | PR sudah *Ready for review* | Digeser pembuat PR |
+| **Done** | PR sudah masuk `staging` | Otomatis saat PR di-merge |
 
 Repo yang belum otomatis masuk board: buka issue/PR → panel kanan **Projects** → pilih **Horas-Tech**. Filter berguna: `assignee:@me`, `repo:Horas-Tech/<nama-repo>`.
 
@@ -96,7 +96,7 @@ Repo yang belum otomatis masuk board: buka issue/PR → panel kanan **Projects**
 
 - Tidak perlu mengabari di grup setiap PR siap direview: *Ready for review* sudah memanggil tech lead lewat notifikasi GitHub.
 - Pakai chat hanya bila mendesak (hotfix, memblokir orang lain) atau PR belum direview lebih dari 1 hari kerja: kirim tautan PR dan satu kalimat.
-- Tech lead menyalakan notifikasi GitHub (mis. aplikasi GitHub Mobile) atau mengecek kolom **Direview** setiap pagi.
+- Tech lead menyalakan notifikasi GitHub (mis. aplikasi GitHub Mobile) atau mengecek kolom **In Review** setiap pagi.
 
 ### Cara me-review (tech lead)
 
