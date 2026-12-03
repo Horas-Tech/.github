@@ -78,6 +78,34 @@ gh pr ready   # saat sudah siap direview
 
 Pertanyaan dan perubahan rencana ditulis di issue atau PR, bukan hanya di chat.
 
+### Papan kerja
+
+Semua issue dan PR dipantau di papan organisasi: **https://github.com/orgs/Horas-Tech/projects/1**.
+
+| Kolom | Artinya | Pindahnya |
+| :--- | :--- | :--- |
+| **Backlog** | Ide atau tugas yang belum jelas | Tech lead / PM |
+| **Siap** | Kriteria selesai jelas, menunggu dikerjakan | Otomatis saat issue masuk papan |
+| **Dikerjakan** | Sudah ada pemegang dan draft PR | Otomatis saat PR menautkan issue |
+| **Direview** | PR sudah *Ready for review* | Digeser pembuat PR |
+| **Selesai** | PR sudah masuk `staging` | Otomatis saat PR di-merge |
+
+Repo yang belum otomatis masuk papan: buka issue/PR → panel kanan **Projects** → pilih **Horas-Tech**. Filter berguna: `assignee:@me`, `repo:Horas-Tech/<nama-repo>`.
+
+### Komunikasi
+
+- Tidak perlu mengabari di grup setiap PR siap direview: *Ready for review* sudah memanggil tech lead lewat notifikasi GitHub.
+- Pakai chat hanya bila mendesak (hotfix, memblokir orang lain) atau PR belum direview lebih dari 1 hari kerja: kirim tautan PR dan satu kalimat.
+- Tech lead menyalakan notifikasi GitHub (mis. aplikasi GitHub Mobile) atau mengecek kolom **Direview** setiap pagi.
+
+### Cara me-review (tech lead)
+
+1. Tab **Files changed**: centang **Viewed** per file; saat ada commit baru hanya yang berubah yang ditampilkan.
+2. Komentar per baris lewat tombol **+**; perbaikan kecil pakai **Insert a suggestion** supaya penulis tinggal *Commit suggestion*.
+3. **Review changes** → *Request changes* (wajib diubah), *Approve* (layak merge), atau *Comment* (hanya bertanya).
+4. Sebelum approve, cek: CI hijau; PR menautkan issue dan memenuhi kriteria selesai; screenshot untuk perubahan tampilan; migrasi baru + ERD/DBML diperbarui bila skema berubah; tidak ada secret atau `.env`.
+5. Jangan approve PR yang ikut kamu tambahi kodenya; minta tech lead lain.
+
 ---
 
 ## 5. Pull Request & Verifikasi
@@ -88,6 +116,15 @@ Sebelum membuka PR, pastikan di lokal sudah lolos:
 3. Cek tampilan UI di browser jika mengubah antarmuka (sertakan screenshot before/after di PR).
 
 PR boleh di-merge (ke `staging` maupun `main`) setelah CI hijau dan minimal **1 approval** dari reviewer selain penulis PR. Untuk anggota `developers`, aturan approval ini ditegakkan `branch-guard`: merge tanpa approval dibatalkan otomatis. Tech lead secara teknis bisa merge tanpa approval, tetapi tetap minta review kecuali hotfix darurat.
+
+### PR dari bot (Dependabot)
+
+PR berjudul `chore(deps): bump ...` dari `dependabot[bot]` dibuat otomatis oleh GitHub saat ada versi baru library yang menambal celah keamanan. Isinya hanya perubahan versi di `package.json` dan lockfile.
+
+- Tech lead yang menanganinya, tidak perlu issue.
+- Versi *patch*/*minor* dengan CI hijau: cek sekilas changelog di deskripsi PR, approve, lalu merge (squash).
+- Versi *major* atau CI merah: jangan langsung merge. Buat issue, tes di lokal, perbaiki kode yang terdampak.
+- Biarkan saja PR yang tidak relevan: Dependabot menutupnya sendiri bila sudah tidak diperlukan, atau komentari `@dependabot ignore this major version` untuk menolaknya. Bila banyak PR menumpuk, lebih baik satu issue "perbarui dependensi" daripada merge satu per satu tanpa tes.
 
 ---
 
@@ -112,6 +149,8 @@ Yang **otomatis** dikerjakan [`sync-team-access`](.github/workflows/sync-team-ac
 - akses team `@Horas-Tech/tech-leads` (`maintain`) dan `@Horas-Tech/developers` (`push`);
 - `.github/workflows/branch-guard.yml` di `main` dan `staging` (repo kosong menyusul setelah commit pertama).
 
+Yang otomatis dikerjakan [`sync-labels`](.github/workflows/sync-labels.yml) (harian): label standar dari [`labels.json`](labels.json) serta Dependabot alerts dan security updates.
+
 Yang **disiapkan manual** saat membuat repositori baru:
 
 1. **Alur Branch:** tentukan di `README.md` apakah repo memakai *Two-Branch Flow* (`staging` → `main`) atau *GitHub Flow* (`feat/*` → `main`). Untuk Two-Branch Flow, buat branch `staging` dari `main` dan jadikan `staging` branch default.
@@ -123,7 +162,8 @@ Yang **disiapkan manual** saat membuat repositori baru:
    - **request-review**: lalu isi variabel repo `REVIEWERS` (Settings → Secrets and variables → Actions → Variables) dengan akun tech lead;
    - **delete-merged-branch**: dan biarkan setelan *Automatically delete head branches* **mati** (setelan itu ikut menghapus `staging`).
 4. **`.github/CODEOWNERS`:** salin dari [CODEOWNERS.example](CODEOWNERS.example), arahkan area sensitif (CI, Docker, migrasi DB, auth) ke `@Horas-Tech/tech-leads`.
-5. **`CONTRIBUTING.md` repo** (opsional): cukup berisi hal khusus repo itu (perintah dev, port, migrasi). Aturan umum mengikuti dokumen ini.
+5. **Papan kerja:** tambahkan repo ke papan [Horas-Tech](https://github.com/orgs/Horas-Tech/projects/1), lalu pecah rencana jadi issue (satu issue besar per fase, tugas kecil sebagai *sub-issue*, *milestone* bila ada target tanggal). Issue fondasi (struktur repo, CI, skrip dev, akun bawaan) dikerjakan tech lead sebelum tim mulai.
+6. **`CONTRIBUTING.md` repo** (opsional): cukup berisi hal khusus repo itu (perintah dev, port, migrasi). Aturan umum mengikuti dokumen ini.
 
 ---
 
