@@ -2,7 +2,7 @@ name: board-status
 
 # Menggeser kartu issue di board organisasi mengikuti PR yang menautkannya (Closes #n):
 # Ready for review / minta review ulang -> In Review; Request changes / kembali ke draft -> In Progress.
-# Merge -> Done ditangani workflow bawaan board. Butuh secret organisasi PROJECT_TOKEN.
+# Merge -> Done ditangani workflow bawaan board. Butuh secret repo PROJECT_TOKEN (GitHub Free: secret organisasi tidak terbaca repo privat).
 # pull_request_target dan pull_request_review hanya memanggil API; kode PR tidak pernah dijalankan.
 on:
   pull_request_target:
