@@ -1,0 +1,23 @@
+name: board-status
+
+# Menggeser kartu issue di board organisasi mengikuti PR yang menautkannya (Closes #n):
+# Ready for review / minta review ulang -> In Review; Request changes / kembali ke draft -> In Progress.
+# Merge -> Done ditangani workflow bawaan board. Butuh secret repo PROJECT_TOKEN (GitHub Free: secret organisasi tidak terbaca repo privat).
+# pull_request_target dan pull_request_review hanya memanggil API; kode PR tidak pernah dijalankan.
+on:
+  pull_request_target:
+    types: [ready_for_review, converted_to_draft, review_requested]
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: board-status-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  board:
+    uses: Horas-Tech/.github/.github/workflows/board-status.yml@main
+    secrets: inherit

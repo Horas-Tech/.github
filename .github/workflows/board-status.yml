@@ -1,0 +1,44 @@
+name: board-status (reusable)
+
+# Dipanggil oleh .github/workflows/board-status.yml di repo Horas-Tech. Logikanya ada di scripts/board-status.sh.
+# Butuh secret repo PROJECT_TOKEN (GitHub Free: secret organisasi tidak terbaca repo privat) (token yang boleh mengubah board); tanpa itu workflow hanya memberi peringatan.
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: Nomor board organisasi.
+        type: number
+        default: 1
+    secrets:
+      PROJECT_TOKEN:
+        required: false
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil skrip board-status
+        uses: actions/checkout@v4
+        with:
+          repository: Horas-Tech/.github
+          ref: main
+          path: .board-status
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      - name: Geser kartu issue
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          REPO: ${{ github.repository }}
+          ORG: ${{ github.repository_owner }}
+          PROJECT: ${{ inputs.project }}
+          PR: ${{ github.event.pull_request.number }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          REVIEW_STATE: ${{ github.event.review.state }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Secret PROJECT_TOKEN belum diisi; kartu board tidak digeser. Lihat CONTRIBUTING bagian 7."
+            exit 0
+          fi
+          bash .board-status/scripts/board-status.sh
