@@ -93,7 +93,7 @@ Pertanyaan dan perubahan rencana ditulis di issue atau PR, bukan hanya di chat.
 
 ### Board
 
-Semua issue dan PR dipantau di board organisasi: **https://github.com/orgs/Horas-Tech/projects/1**.
+Semua pekerjaan dipantau di board organisasi: **https://github.com/orgs/Horas-Tech/projects/1**. Kartunya **issue saja**: PR tampil sebagai tautan di kartu issue yang ditutupnya, jadi tidak ada kartu ganda. PR tanpa issue (Dependabot, rilis `staging` → `main`) dipantau tech lead dari tab *Pull requests* repo. Workflow *Auto-add to project* di board memakai filter `is:issue`.
 
 | Kolom | Artinya | Pindahnya |
 | :--- | :--- | :--- |
@@ -105,7 +105,7 @@ Semua issue dan PR dipantau di board organisasi: **https://github.com/orgs/Horas
 
 Kartu fase dengan bar progres (label `fase`) adalah **issue induk**: yang diambil sub-issue **[BE]** / **[FE]**-nya. Ikon merah di kartu artinya *blocked by* issue lain.
 
-Repo yang belum otomatis masuk board: buka issue/PR → panel kanan **Projects** → pilih **Horas-Tech**. Filter berguna: `assignee:@me`, `repo:Horas-Tech/<nama-repo>`.
+Issue dari repo yang belum otomatis masuk board: buka issue → panel kanan **Projects** → pilih **Horas-Tech**. Filter berguna: `assignee:@me`, `repo:Horas-Tech/<nama-repo>`.
 
 ### Fitur backend + frontend
 
