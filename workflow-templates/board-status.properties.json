@@ -1,0 +1,6 @@
+{
+  "name": "Horas-Tech board-status",
+  "description": "Kartu issue di board pindah ke In Review saat PR siap direview, dan ke In Progress saat diminta perubahan.",
+  "iconName": "octicon project",
+  "categories": ["Automation"]
+}

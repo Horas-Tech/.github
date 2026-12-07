@@ -61,7 +61,7 @@ Setiap pekerjaan berawal dari **GitHub issue**, supaya kebutuhan, diskusi, dan k
 3. **Branch dan draft PR sejak commit pertama**: `feat/<slug>` atau `fix/<slug>` dari `staging` (atau `main` di repo GitHub Flow), lalu buka **draft PR** walau baru sedikit, dengan `Closes #<nomor issue>` di deskripsinya.
 4. **Push setiap hari** ke draft PR, supaya progres terlihat dan bisa dikomentari lebih awal. Draft tidak bisa di-merge dan belum memanggil reviewer.
 5. **Ready for review** setelah CI hijau dan sudah dites sendiri. Workflow `request-review` memanggil tech lead.
-6. **Tech lead me-review**: *Request changes* bila ada yang wajib diubah, *Approve* bila layak.
+6. **Tech lead me-review**: *Request changes* bila ada yang wajib diubah, *Approve* bila layak. Pakai tombol *Review changes* → *Request changes*, bukan komentar biasa: hanya itu yang mengembalikan kartu ke *In Progress*. Setelah diperbaiki, pembuat PR menekan *Re-request review* agar kartu kembali ke *In Review*.
 7. **Merge ke `staging`** (squash) setelah approve dan CI hijau, oleh **pembuat PR atau reviewer**. Pembuat PR yang belum mau PR-nya di-merge (menunggu PR lain, perlu dikabarkan ke frontend, dsb.) memberi label **`terhambat`** dan menulis alasannya di deskripsi; selama label itu ada, reviewer tidak me-merge.
 8. **Rilis `staging` → `main`** dilakukan tech lead/owner (merge commit, lalu tag versi).
 
@@ -99,8 +99,8 @@ Semua issue dan PR dipantau di board organisasi: **https://github.com/orgs/Horas
 | :--- | :--- | :--- |
 | **Backlog** | Ide atau tugas yang belum jelas, belum boleh diambil | Tech lead / PM |
 | **Ready** | Kriteria selesai jelas, siap diambil | Otomatis saat issue masuk board |
-| **In Progress** | Sudah ada pemegang dan draft PR | Otomatis saat PR menautkan issue |
-| **In Review** | PR sudah *Ready for review* | Digeser pembuat PR |
+| **In Progress** | Sudah ada pemegang dan draft PR | Otomatis saat PR menautkan issue, saat reviewer memilih *Request changes*, atau PR kembali ke draft (`board-status`) |
+| **In Review** | PR sudah *Ready for review* | Otomatis saat *Ready for review* atau minta review ulang (`board-status`) |
 | **Done** | PR sudah masuk `staging` | Otomatis saat PR di-merge |
 
 Kartu fase dengan bar progres (label `fase`) adalah **issue induk**: yang diambil sub-issue **[BE]** / **[FE]**-nya. Ikon merah di kartu artinya *blocked by* issue lain.
@@ -190,6 +190,7 @@ Yang **disiapkan manual** saat membuat repositori baru:
    - **request-review**: lalu isi variabel repo `REVIEWERS` (Settings → Secrets and variables → Actions → Variables) dengan akun tech lead;
    - **cek-versi-major**: pengingat tiga bulanan versi major baru (repo pnpm);
    - **pr-issue**: tanda merah pada PR yang belum menautkan issue (`Closes #n`); PR bot dan PR rilis dikecualikan;
+   - **board-status**: kartu issue pindah ke *In Review* saat PR siap direview dan kembali ke *In Progress* saat diminta perubahan. Butuh secret organisasi `PROJECT_TOKEN` (sekali untuk semua repo): *fine-grained token* milik owner, *Resource owner* Horas-Tech, *Repository access* semua repo dengan izin **Issues** dan **Pull requests** *Read*, serta izin organisasi **Projects** *Read and write*;
    - **delete-merged-branch**: dan biarkan setelan *Automatically delete head branches* **mati** (setelan itu ikut menghapus `staging`).
 4. **`.github/CODEOWNERS`:** salin dari [CODEOWNERS.example](CODEOWNERS.example), arahkan area sensitif (CI, Docker, migrasi DB, auth) ke `@Horas-Tech/tech-leads`.
 5. **Board:** tambahkan repo ke board [Horas-Tech](https://github.com/orgs/Horas-Tech/projects/1), lalu pecah rencana jadi issue (satu issue besar per fase, tugas kecil sebagai *sub-issue*, *milestone* bila ada target tanggal). Issue fondasi (struktur repo, CI, skrip dev, akun bawaan) dikerjakan tech lead sebelum tim mulai.
