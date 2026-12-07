@@ -78,6 +78,19 @@ gh pr ready   # saat sudah siap direview
 
 Pertanyaan dan perubahan rencana ditulis di issue atau PR, bukan hanya di chat.
 
+**Berlaku untuk semua akun.** Akun owner, tech lead, atau role `admin`/`maintain` di repo tidak ditahan `branch-guard` (lihat bagian 8), tetapi tetap mengikuti alur di atas: tidak push langsung ke `staging`/`main`. Push langsung melewatkan CI dan review, dan issue-nya tidak tertutup otomatis. Pengecualiannya hanya hotfix darurat, dan itu pun dikabarkan di issue.
+
+**Satu PR, satu topik.** Usahakan diff di bawah ±400 baris. Pekerjaan besar (mis. puluhan temuan audit) dipecah per tema menjadi beberapa PR atau sub-issue, supaya review-nya teliti dan PR yang bermasalah tidak menahan yang lain.
+
+### Cara membuat issue
+
+1. Buka repo → tab **Issues** → **New issue** → pilih template **Permintaan Fitur** (fitur baru, peningkatan, perbaikan hasil audit) atau **Laporan Bug** (ada yang error atau tidak sesuai).
+2. **Judul** singkat dari sisi pemakai, mis. "Report bisa diedit setelah dikirim" atau "Logout gagal setelah login ulang di tab lain".
+3. Isi form: masalah/kebutuhan dan siapa yang terdampak, garis besar solusi, dan **kriteria selesai** berupa daftar centang yang bisa dicek. Untuk bug: langkah mengulang, hasil yang diharapkan vs yang terjadi, dan screenshot/log (tanpa token atau sandi).
+4. Panel kanan: **Assignees** (pemegang), **Labels** (`backend`/`frontend`, `bug`, dsb.), **Projects** → **Horas-Tech** bila belum otomatis masuk board.
+5. Pekerjaan BE + FE: buat issue induk, lalu sub-issue **[BE]** dan **[FE]** lewat **Create sub-issue** di issue induk.
+6. Kalau PR terlanjur dibuat tanpa issue: buat issue-nya sekarang, lalu tambahkan `Closes #<nomor>` di deskripsi PR.
+
 ### Board
 
 Semua issue dan PR dipantau di board organisasi: **https://github.com/orgs/Horas-Tech/projects/1**.
@@ -191,11 +204,11 @@ Organisasi memakai paket **GitHub Free**: *branch protection* dan *ruleset* tida
 | Lapisan | Mencegah | Bisa dilewati? |
 | :--- | :--- | :--- |
 | Hook lokal (`husky` / `.githooks`) | commit langsung ke `main`/`staging`, pesan commit tidak sesuai format | ya, dengan `--no-verify` |
-| **`branch-guard`** (server, GitHub Actions) | push langsung, *force push*, dan merge PR tanpa approval ke `main`/`staging` | hanya oleh owner org dan `tech-leads` |
+| **`branch-guard`** (server, GitHub Actions) | push langsung, *force push*, dan merge PR tanpa approval ke `main`/`staging` | oleh owner org, `tech-leads`, dan role `admin`/`maintain` di repo; mereka tetap wajib lewat PR (bagian 4) |
 | `request-review` | PR terlewat tanpa reviewer | — |
 | Ruleset asli (repo **publik**: `.github`, `museum-perkebunan-indonesia`) | push langsung, *force push*, dan hapus `main`/`staging` ditolak GitHub sebelum terjadi; merge wajib 1 approval | owner org kapan saja; `tech-leads` hanya lewat PR (boleh merge tanpa approval) |
 
-Cara kerja `branch-guard`: setiap push ke `main`/`staging` diperiksa. Bila tidak berasal dari PR yang punya minimal 1 approval (dan pelakunya bukan owner/tech lead), perubahan itu **dibatalkan otomatis** dengan commit `revert:` (atau branch dikembalikan ke posisi sebelumnya untuk *force push*), lalu dibuat issue yang menandai pelaku dan `@Horas-Tech/tech-leads`. Commit aslinya tidak hilang; cara mengajukannya ulang lewat PR tertulis di issue tersebut.
+Cara kerja `branch-guard`: setiap push ke `main`/`staging` diperiksa. Bila tidak berasal dari PR yang punya minimal 1 approval (dan pelakunya bukan owner, tech lead, atau `admin`/`maintain` repo), perubahan itu **dibatalkan otomatis** dengan commit `revert:` (atau branch dikembalikan ke posisi sebelumnya untuk *force push*), lalu dibuat issue yang menandai pelaku dan `@Horas-Tech/tech-leads`. Commit aslinya tidak hilang; cara mengajukannya ulang lewat PR tertulis di issue tersebut.
 
 Batasannya, karena pemeriksaan terjadi **sesudah** push:
 - tombol *Merge* tetap bisa diklik; pembatalan baru terjadi beberapa detik kemudian;
