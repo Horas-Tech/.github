@@ -1,0 +1,6 @@
+{
+  "name": "Horas-Tech pr-issue",
+  "description": "Tanda merah bila PR belum menautkan issue (Closes #n). PR bot dan PR rilis dikecualikan.",
+  "iconName": "octicon issue-opened",
+  "categories": ["Automation"]
+}

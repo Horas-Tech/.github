@@ -4,7 +4,8 @@
 # Di paket Free, branch protection dan ruleset tidak tersedia untuk repo privat, jadi siapa pun yang punya
 # akses push bisa push langsung ke main. Skrip ini dijalankan workflow branch-guard setiap ada push ke branch
 # yang dijaga, lalu memeriksa apakah push itu sah:
-#   - pelaku berperan admin/maintain (owner org, tech-leads)            -> diizinkan (seperti daftar bypass)
+#   - pelaku berperan admin/maintain (owner org, tech-leads)            -> diizinkan; bila tidak lewat PR
+#     (push langsung, force push) tidak dibatalkan tetapi dilaporkan lewat issue
 #   - pelaku bot (nama diakhiri [bot])                                  -> diizinkan
 #   - merge dari pull request ke branch ini yang punya >= 1 approval     -> diizinkan
 #   - selain itu (push langsung, force push, merge tanpa approval)       -> dibatalkan + issue peringatan
@@ -38,11 +39,34 @@ if ! role="$(gh api "repos/$REPO/collaborators/$ACTOR/permission" --jq '.role_na
   echo "::warning::Tidak bisa membaca peran $ACTOR di $REPO; push tidak diperiksa."
   exit 0
 fi
+# Nomor PR yang di-merge ke branch ini dengan commit merge = AFTER; kosong bila push langsung.
+merged_pr() {
+  gh api "repos/$REPO/commits/$AFTER/pulls" \
+    --jq "[.[] | select(.merged_at != null and .base.ref == \"$BRANCH\" and .merge_commit_sha == \"$AFTER\")][0].number // empty"
+}
+
 for r in $BYPASS_ROLES; do
-  if [ "$role" = "$r" ]; then
-    note "Push oleh \`$ACTOR\` (peran \`$role\`): diizinkan sebagai bypass."
+  [ "$role" = "$r" ] || continue
+  if [ "${FORCED:-false}" != "true" ] && [ -n "$(merged_pr)" ]; then
+    note "Merge PR oleh \`$ACTOR\` (peran \`$role\`): diizinkan."
     exit 0
   fi
+  # Bypass tetap diizinkan (hotfix darurat, perbaikan branch), tetapi tidak boleh lolos tanpa jejak.
+  how="push langsung tanpa pull request"
+  if [ "${FORCED:-false}" = "true" ]; then how="force push"; fi
+  note "Push oleh \`$ACTOR\` (peran \`$role\`): $how, diizinkan sebagai bypass dan dilaporkan lewat issue."
+  if [ "$DRY_RUN" = "1" ]; then exit 0; fi
+  body="@$ACTOR melakukan **$how** ke \`$BRANCH\` (\`$BEFORE..$AFTER\`). Perannya \`$role\`, jadi perubahan ini **tidak dibatalkan**, tetapi CI pull request dan review tidak berjalan untuknya.
+
+Alur untuk semua akun ada di [CONTRIBUTING bagian 4](https://github.com/Horas-Tech/.github/blob/main/CONTRIBUTING.md): perubahan masuk lewat pull request, kecuali hotfix darurat.
+
+Untuk tech lead: periksa perubahannya di https://github.com/$REPO/compare/$BEFORE...$AFTER. Bila memang hotfix darurat, rilis, atau back-merge yang disengaja, tulis alasannya di sini lalu tutup issue ini. Bila bukan, minta review susulan atau pengajuan ulang lewat PR.
+
+cc @Horas-Tech/tech-leads"
+  gh issue create -R "$REPO" --title "branch-guard: $how ke $BRANCH oleh $ACTOR (tidak dibatalkan)" --body "$body" >/dev/null \
+    || echo "::warning::Issue tidak bisa dibuat (fitur Issues mati?)."
+  echo "::warning::$how ke $BRANCH oleh $ACTOR: diizinkan sebagai bypass, dilaporkan lewat issue."
+  exit 0
 done
 
 reason=""
@@ -50,8 +74,7 @@ pr=""
 if [ "${FORCED:-false}" = "true" ]; then
   reason="force push"
 else
-  pr="$(gh api "repos/$REPO/commits/$AFTER/pulls" \
-    --jq "[.[] | select(.merged_at != null and .base.ref == \"$BRANCH\" and .merge_commit_sha == \"$AFTER\")][0].number // empty")"
+  pr="$(merged_pr)"
   if [ -z "$pr" ]; then
     reason="push langsung tanpa pull request"
   else
