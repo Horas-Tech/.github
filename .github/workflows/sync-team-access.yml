@@ -1,7 +1,7 @@
 name: Sync Team Repo Access
 
 # Tiap 5 menit, untuk semua repo Horas-Tech (termasuk repo baru):
-#   1. beri akses team tech-leads (maintain) dan developers (push);
+#   1. beri akses team tech-leads (maintain), developers (push), dan pm (triage);
 #   2. pasang .github/workflows/branch-guard.yml di main dan staging bila belum ada
 #      (repo bertopic `no-branch-guard` dilewati);
 #   3. jaga workflow ini tetap aktif dan beri peringatan sebelum ORG_ADMIN_TOKEN kedaluwarsa.
@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   sync:
-    name: Assign tech-leads & developers to all repos
+    name: Assign tech-leads, developers & pm to all repos
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.ORG_ADMIN_TOKEN }}
@@ -69,9 +69,10 @@ jobs:
             echo "Syncing ${ORG}/${repo}..."
             gh api "orgs/${ORG}/teams/tech-leads/repos/${ORG}/${repo}" -X PUT -f permission=maintain >/dev/null
             gh api "orgs/${ORG}/teams/developers/repos/${ORG}/${repo}" -X PUT -f permission=push >/dev/null
+            gh api "orgs/${ORG}/teams/pm/repos/${ORG}/${repo}" -X PUT -f permission=triage >/dev/null
             count=$((count + 1))
           done
-          echo "Selesai: ${count} repositori tersinkron ke tech-leads (maintain) dan developers (push)."
+          echo "Selesai: ${count} repositori tersinkron ke tech-leads (maintain), developers (push), dan pm (triage)."
 
       - name: Install branch-guard where missing
         run: |
