@@ -7,6 +7,7 @@
 #   - pelaku berperan admin/maintain (owner org, tech-leads)            -> diizinkan; bila tidak lewat PR
 #     (push langsung, force push) tidak dibatalkan tetapi dilaporkan lewat issue
 #   - pelaku bot (nama diakhiri [bot])                                  -> diizinkan
+#   - push yang memasang branch-guard pertama kali                     -> tidak diperiksa
 #   - merge dari pull request ke branch ini yang punya >= 1 approval     -> diizinkan
 #   - selain itu (push langsung, force push, merge tanpa approval)       -> dibatalkan + issue peringatan
 #
@@ -33,6 +34,12 @@ fi
 case "$ACTOR" in
   *"[bot]") note "Push oleh bot \`$ACTOR\`: diizinkan."; exit 0 ;;
 esac
+
+# Push yang memasang branch-guard pertama kali (sync-team-access): sebelum push ini repo belum dijaga.
+if ! gh api "repos/$REPO/contents/.github/workflows/branch-guard.yml?ref=$BEFORE" --silent 2>/dev/null; then
+  note "Branch-guard baru dipasang di \`$BRANCH\`: push ini tidak diperiksa."
+  exit 0
+fi
 
 # Gagal membaca peran = jangan membatalkan apa pun (lebih aman salah membiarkan daripada salah menghapus kerja orang).
 if ! role="$(gh api "repos/$REPO/collaborators/$ACTOR/permission" --jq '.role_name' 2>/dev/null)"; then
