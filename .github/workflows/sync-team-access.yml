@@ -1,6 +1,7 @@
 name: Sync Team Repo Access
 
-# Tiap 5 menit, untuk semua repo Horas-Tech (termasuk repo baru):
+# Dipicu webhook organisasi saat repo dibuat (webhook/repo-baru.js, input `repo`), dan tiap 5 menit sebagai
+# cadangan (jadwal GitHub bisa tertunda berjam-jam). Untuk semua repo Horas-Tech (termasuk repo baru):
 #   1. beri akses team tech-leads (maintain), developers (push), dan pm (triage);
 #   2. pasang .github/workflows/branch-guard.yml di main dan staging bila belum ada
 #      (repo bertopic `no-branch-guard` dilewati; repo berumur < 15 menit menunggu siapkan-repo);
@@ -24,17 +25,46 @@ on:
         description: "Siapkan repo yang dibuat mulai tanggal ini (YYYY-MM-DD); kosong = bawaan"
         type: string
         default: ""
+      repo:
+        description: "Repo yang baru dibuat (diisi webhook): akses team langsung, sisanya setelah 16 menit"
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
-concurrency:
-  group: sync-team-access
-  cancel-in-progress: false
-
 jobs:
+  # Repo baru dari webhook: akses team saat itu juga, lalu tunggu sampai repo berumur lebih dari 15 menit
+  # (jeda untuk memasang topic github-flow) sebelum job sync menyiapkannya.
+  repo-baru:
+    name: Akses team untuk repo baru, lalu tunggu 16 menit
+    if: github.event_name == 'workflow_dispatch' && inputs.repo != ''
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.ORG_ADMIN_TOKEN }}
+      ORG: Horas-Tech
+      REPO: ${{ inputs.repo }}
+    steps:
+      - name: Beri akses team
+        run: |
+          set -euo pipefail
+          [[ "$REPO" =~ ^[A-Za-z0-9._-]{1,100}$ ]] || { echo "::error::nama repo tidak sah"; exit 1; }
+          gh api "orgs/${ORG}/teams/tech-leads/repos/${ORG}/${REPO}" -X PUT -f permission=maintain >/dev/null
+          gh api "orgs/${ORG}/teams/developers/repos/${ORG}/${REPO}" -X PUT -f permission=push >/dev/null
+          gh api "orgs/${ORG}/teams/pm/repos/${ORG}/${REPO}" -X PUT -f permission=triage >/dev/null
+          echo "Akses team diberikan ke ${ORG}/${REPO}."
+      - name: Tunggu 16 menit
+        run: sleep 960
+
   sync:
     name: Assign tech-leads, developers & pm to all repos
+    needs: repo-baru
+    # Tetap jalan saat repo-baru dilewati (cron atau dispatch manual).
+    if: ${{ !failure() && !cancelled() }}
+    # Di job, bukan di workflow: job repo-baru yang sedang menunggu tidak menahan run cron.
+    concurrency:
+      group: sync-team-access
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.ORG_ADMIN_TOKEN }}

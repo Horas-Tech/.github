@@ -203,7 +203,7 @@ git push origin v1.1.0
 
 ## 7. Checklist Inisialisasi Repo Baru
 
-Yang **otomatis** dikerjakan [`sync-team-access`](.github/workflows/sync-team-access.yml) (akses team paling lambat sekitar 5 menit setelah repo dibuat; sisanya setelah repo berumur 15 menit):
+Yang **otomatis** dikerjakan [`sync-team-access`](.github/workflows/sync-team-access.yml) (dipicu [webhook organisasi](webhook/README.md) saat repo dibuat: akses team dalam 1 menit, sisanya sekitar 16 menit kemudian; jadwal tiap 5 menit hanya cadangan karena bisa tertunda berjam-jam):
 - akses team `@Horas-Tech/tech-leads` (`maintain`), `@Horas-Tech/developers` (`push`), dan `@Horas-Tech/pm` (`triage`: kelola issue, label, assignee, dan board tanpa bisa push kode; developer yang merangkap PM tidak perlu masuk team ini);
 - `.github/workflows/branch-guard.yml` di `main` dan `staging` (repo kosong menyusul setelah commit pertama).
 
