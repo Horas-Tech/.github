@@ -3,9 +3,9 @@ name: Sync Team Repo Access
 # Tiap 5 menit, untuk semua repo Horas-Tech (termasuk repo baru):
 #   1. beri akses team tech-leads (maintain), developers (push), dan pm (triage);
 #   2. pasang .github/workflows/branch-guard.yml di main dan staging bila belum ada
-#      (repo bertopic `no-branch-guard` dilewati);
-#   3. siapkan repo yang dibuat mulai 08/12/2026 (scripts/siapkan-repo.sh): workflow standar, branch staging
-#      sebagai default (kecuali topic `github-flow`), REVIEWERS, PROJECT_TOKEN, dan issue checklist manual;
+#      (repo bertopic `no-branch-guard` dilewati; repo berumur < 15 menit menunggu siapkan-repo);
+#   3. siapkan repo yang dibuat mulai 08/12/2026, setelah berumur 15 menit (scripts/siapkan-repo.sh):
+#      workflow standar, branch staging sebagai default (kecuali topic `github-flow`), REVIEWERS, PROJECT_TOKEN, dan issue checklist manual;
 #   4. jaga workflow ini tetap aktif dan beri peringatan sebelum ORG_ADMIN_TOKEN kedaluwarsa.
 #
 # Butuh secret ORG_ADMIN_TOKEN: PAT milik owner org dengan scope admin:org, repo, dan workflow.
@@ -103,8 +103,11 @@ jobs:
           file=.github/workflows/branch-guard.yml
           content="$(base64 -w0 workflow-templates/branch-guard.yml)"
           # Tanpa filter .size: ukuran repo baru bisa tetap 0 berjam-jam; repo kosong dilewati cek branch di bawah.
+          # Repo berumur < 15 menit menunggu: siapkan-repo harus mendahului, kalau tidak commit pemasangan
+          # workflow standarnya tercatat branch-guard sebagai push langsung.
+          export BATAS="$(date -u -d '15 minutes ago' +%Y-%m-%dT%H:%M:%SZ)"
           gh api "orgs/${ORG}/repos" --paginate \
-            --jq '.[] | select(.archived | not) | select(.name != ".github")
+            --jq '.[] | select(.archived | not) | select(.name != ".github") | select(.created_at <= env.BATAS)
                   | select((.topics // []) | index("no-branch-guard") | not) | .name' |
           while read -r repo; do
             for branch in main staging; do

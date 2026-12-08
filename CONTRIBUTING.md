@@ -203,13 +203,13 @@ git push origin v1.1.0
 
 ## 7. Checklist Inisialisasi Repo Baru
 
-Yang **otomatis** dikerjakan [`sync-team-access`](.github/workflows/sync-team-access.yml) (paling lambat sekitar 5 menit setelah repo dibuat):
+Yang **otomatis** dikerjakan [`sync-team-access`](.github/workflows/sync-team-access.yml) (akses team paling lambat sekitar 5 menit setelah repo dibuat; sisanya setelah repo berumur 15 menit):
 - akses team `@Horas-Tech/tech-leads` (`maintain`), `@Horas-Tech/developers` (`push`), dan `@Horas-Tech/pm` (`triage`: kelola issue, label, assignee, dan board tanpa bisa push kode; developer yang merangkap PM tidak perlu masuk team ini);
 - `.github/workflows/branch-guard.yml` di `main` dan `staging` (repo kosong menyusul setelah commit pertama).
 
-Untuk repo yang dibuat **mulai 08/12/2026**, setelah commit pertama [`siapkan-repo`](scripts/siapkan-repo.sh) (bagian dari `sync-team-access`) juga mengerjakan, sekali per repo:
+Untuk repo yang dibuat **mulai 08/12/2026**, setelah repo berumur 15 menit dan punya commit pertama, [`siapkan-repo`](scripts/siapkan-repo.sh) (bagian dari `sync-team-access`) juga mengerjakan, sekali per repo:
 - workflow `pr-issue`, `board-status`, `request-review`, dan `delete-merged-branch` dipasang di branch default;
-- **Two-Branch Flow sebagai bawaan:** branch `staging` dibuat dari `main` lalu dijadikan branch default. Repo tool kecil atau dokumentasi tanpa server uji diberi topic **`github-flow`** (Settings → About → Topics) sebelum commit pertama, supaya tetap memakai `main` saja. Kalau topic terlambat dipasang, kembalikan branch default ke `main` dan hapus `staging`;
+- **Two-Branch Flow sebagai bawaan:** branch `staging` dibuat dari `main` lalu dijadikan branch default. Repo tool kecil atau dokumentasi tanpa server uji diberi topic **`github-flow`** dalam 15 menit pertama (ikon gerigi di bagian **About** halaman repo → Topics; repo kosong belum menampilkan About, jadi buat repo dengan README), supaya tetap memakai `main` saja. Kalau topic terlambat dipasang, kembalikan branch default ke `main` dan hapus `staging`;
 - variabel `REVIEWERS` diisi anggota team tech-leads, dan secret `PROJECT_TOKEN` disalin dari repo `.github`;
 - satu **issue "Persiapan repo: lengkapi standar Horas-Tech"** untuk tech lead, berisi daftar centang langkah manual di bawah. Langkah itu tergantung stack, jadi tidak diotomatiskan.
 

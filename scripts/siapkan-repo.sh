@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Menyiapkan repo Horas-Tech yang baru dibuat supaya langsung mengikuti CONTRIBUTING, siapa pun pembuatnya.
-# Dipanggil sync-team-access setiap 5 menit. Hanya repo yang dibuat mulai SEJAK, belum diarsipkan, dan sudah
-# punya commit; repo lama tidak disentuh. Sekali per repo: penandanya issue checklist yang dibuat di akhir.
+# Dipanggil sync-team-access setiap 5 menit. Hanya repo yang dibuat mulai SEJAK, berumur minimal 15 menit (waktu
+# untuk memasang topic `github-flow` dari About), belum diarsipkan,
+# dan sudah punya commit; repo lama tidak disentuh. Sekali per repo: penandanya issue checklist yang dibuat di akhir.
 #
 #   1. workflow standar (pr-issue, board-status, request-review, delete-merged-branch) dipasang di branch default
 #      dalam satu commit, hanya yang belum ada;
@@ -11,7 +12,8 @@
 #   4. secret PROJECT_TOKEN disalin bila tersedia di repo .github;
 #   5. issue checklist untuk yang harus disiapkan manual sesuai stack (CI, hooks, CODEOWNERS, Dependabot).
 #
-# Variabel: GH_TOKEN (PAT owner: admin:org, repo, workflow), ORG, SEJAK (YYYY-MM-DD), TEMPLATES (folder
+# Variabel: GH_TOKEN (PAT owner: admin:org, repo, workflow), ORG, SEJAK (YYYY-MM-DD), BATAS (repo yang dibuat
+#           sesudah waktu ISO ini ditunda; bawaan 15 menit lalu), TEMPLATES (folder
 #           workflow-templates), PROJECT_TOKEN (opsional), DRY_RUN=1 untuk hanya menampilkan rencana.
 set -uo pipefail
 
@@ -47,9 +49,10 @@ pasang_workflow() {
 
 reviewers="$(gh api "orgs/$ORG/teams/tech-leads/members" --jq '[.[].login] | join(",")' 2>/dev/null || true)"
 
-export SEJAK
+BATAS="${BATAS:-$(date -u -d '15 minutes ago' +%Y-%m-%dT%H:%M:%SZ)}"
+export SEJAK BATAS
 gh api "orgs/$ORG/repos" --paginate --jq '.[]
-  | select(.archived | not) | select(.name != ".github") | select(.created_at >= env.SEJAK)
+  | select(.archived | not) | select(.name != ".github") | select(.created_at >= env.SEJAK and .created_at <= env.BATAS)
   | "\(.name) \(.default_branch) \(.has_issues) \((.topics // []) | index("github-flow") != null)"' |
 while read -r repo default issues githubflow; do
   # Repo kosong: tunggu commit pertama.
