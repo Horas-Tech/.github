@@ -102,8 +102,9 @@ jobs:
           set -uo pipefail
           file=.github/workflows/branch-guard.yml
           content="$(base64 -w0 workflow-templates/branch-guard.yml)"
+          # Tanpa filter .size: ukuran repo baru bisa tetap 0 berjam-jam; repo kosong dilewati cek branch di bawah.
           gh api "orgs/${ORG}/repos" --paginate \
-            --jq '.[] | select(.archived | not) | select(.size > 0) | select(.name != ".github")
+            --jq '.[] | select(.archived | not) | select(.name != ".github")
                   | select((.topics // []) | index("no-branch-guard") | not) | .name' |
           while read -r repo; do
             for branch in main staging; do
