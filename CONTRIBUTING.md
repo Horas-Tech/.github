@@ -74,6 +74,36 @@ gh pr create --draft --base staging --title "feat: ..." --body "Closes #34"
 gh pr ready   # saat sudah siap direview
 ```
 
+### Contoh komentar issue dan deskripsi PR
+
+"saya kerjakan" dan `Closes #n` hanya **syarat minimum**: yang pertama menandai siapa pemegangnya, yang kedua dibaca cek `pr-issue`. Selebihnya tetap ditulis, karena tech lead dan anggota lain tidak bisa melihat isi kepalamu.
+
+**Komentar saat mengambil issue.** Tulis apa yang dipahami dan rencananya, plus pertanyaan bila ada yang belum jelas:
+
+```text
+Saya kerjakan.
+Rencana: jumlah latihan dihitung dari baris "- " lalu ditampilkan di judul, mis. "Daftar latihan (12)".
+Tanya: angkanya diperbarui manual saja, atau perlu dihitung otomatis?
+```
+
+Setelah itu silakan berkomentar lagi kapan pun: pertanyaan, kabar progres, kendala, atau perubahan rencana. Semuanya ditulis di issue supaya tercatat. Kalau tidak sanggup melanjutkan, tulis "saya lepas" beserta alasannya, lalu hapus dirimu dari *Assignees*.
+
+**Deskripsi PR.** Draft boleh dibuka hanya dengan `Closes #n`. Sebelum *Ready for review*, lengkapi template PR: apa yang berubah dan alasannya, cara mengecek, bukti (screenshot/output tes), dan pertanyaan untuk reviewer:
+
+```text
+## Ringkasan Perubahan
+Menampilkan jumlah latihan di judul daftar, mis. "Daftar latihan (12)".
+Angka diisi manual; kalau nanti perlu otomatis, dibuat issue terpisah.
+
+Closes #65
+
+## Bukti Verifikasi
+- Cara cek: buka daftar-latihan.md, angka di judul sama dengan jumlah baris "- ".
+- Tanya reviewer: format "(12)" atau "— 12 latihan" yang lebih jelas?
+```
+
+Aturan kecil `Closes #n`: tulis di **deskripsi**, bukan judul PR; kata yang dikenali GitHub `Closes`, `Fixes`, atau `Resolves` diikuti nomor issue; satu PR yang menutup beberapa issue menulis satu baris per issue.
+
 > **Catatan `Closes #n`:** GitHub hanya menutup issue otomatis saat PR di-merge ke **branch default** repo. Repo Two-Branch Flow sebaiknya menjadikan `staging` branch default (Settings → General → Default branch), supaya PR otomatis mengarah ke `staging` dan issue tertutup begitu PR-nya masuk. Selama branch default masih `main`, tutup issue secara manual setelah PR masuk `staging`.
 
 Pertanyaan dan perubahan rencana ditulis di issue atau PR, bukan hanya di chat.

@@ -27,6 +27,7 @@ Closes #<!-- nomor issue -->
 
 ## Checklist
 - [ ] PR menautkan issue (`Closes #n`); draft PR dibuka sejak commit pertama
+- [ ] Deskripsi menjelaskan apa yang berubah, alasannya, dan cara mengeceknya (bukan hanya `Closes #n`)
 - [ ] Branch dibuat dari target yang benar: `staging` untuk fitur/fix di repo Two-Branch Flow, `main` untuk repo GitHub Flow dan untuk hotfix
 - [ ] Typecheck, lint, dan test lolos di lokal
 - [ ] Tidak ada kredensial, token, atau file `.env` yang ikut ter-commit
