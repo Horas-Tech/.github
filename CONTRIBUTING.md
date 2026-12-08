@@ -177,21 +177,29 @@ Yang **otomatis** dikerjakan [`sync-team-access`](.github/workflows/sync-team-ac
 - akses team `@Horas-Tech/tech-leads` (`maintain`), `@Horas-Tech/developers` (`push`), dan `@Horas-Tech/pm` (`triage`: kelola issue, label, assignee, dan board tanpa bisa push kode; developer yang merangkap PM tidak perlu masuk team ini);
 - `.github/workflows/branch-guard.yml` di `main` dan `staging` (repo kosong menyusul setelah commit pertama).
 
+Untuk repo yang dibuat **mulai 08/12/2026**, setelah commit pertama [`siapkan-repo`](scripts/siapkan-repo.sh) (bagian dari `sync-team-access`) juga mengerjakan, sekali per repo:
+- workflow `pr-issue`, `board-status`, `request-review`, dan `delete-merged-branch` dipasang di branch default;
+- **Two-Branch Flow sebagai bawaan:** branch `staging` dibuat dari `main` lalu dijadikan branch default. Repo tool kecil atau dokumentasi tanpa server uji diberi topic **`github-flow`** (Settings → About → Topics) sebelum commit pertama, supaya tetap memakai `main` saja. Kalau topic terlambat dipasang, kembalikan branch default ke `main` dan hapus `staging`;
+- variabel `REVIEWERS` diisi anggota team tech-leads, dan secret `PROJECT_TOKEN` disalin dari repo `.github`;
+- satu **issue "Persiapan repo: lengkapi standar Horas-Tech"** untuk tech lead, berisi daftar centang langkah manual di bawah. Langkah itu tergantung stack, jadi tidak diotomatiskan.
+
+Repo yang dibuat sebelum tanggal itu tidak disentuh; lengkapi manual dengan daftar di bawah.
+
 Yang otomatis dikerjakan [`sync-labels`](.github/workflows/sync-labels.yml) (harian): label standar dari [`labels.json`](labels.json) serta Dependabot alerts dan security updates.
 
-Yang **disiapkan manual** saat membuat repositori baru:
+Yang **disiapkan manual** (repo baru: ikuti issue checklist; langkah bertanda *otomatis* cukup dicek):
 
-1. **Alur Branch:** tentukan di `README.md` apakah repo memakai *Two-Branch Flow* (`staging` → `main`) atau *GitHub Flow* (`feat/*` → `main`). Untuk Two-Branch Flow, buat branch `staging` dari `main` dan jadikan `staging` branch default.
+1. **Alur Branch:** tulis di `README.md` apakah repo memakai *Two-Branch Flow* (`staging` → `main`) atau *GitHub Flow* (`feat/*` → `main`). Untuk Two-Branch Flow, `staging` dibuat dari `main` dan dijadikan branch default (*otomatis* untuk repo baru).
 2. **Git Hooks Lokal:**
    - **Proyek JS/TS:** pasang `husky` + `@commitlint/cli` + `@commitlint/config-conventional`, tambah `"prepare": "husky"` di `package.json`, serta hook `.husky/commit-msg` dan `.husky/pre-commit` (blokir commit langsung ke `main` dan `staging`).
    - **Proyek non-JS/TS (Go, Python, Rust, dokumentasi, dll.):** salin folder [`.githooks/`](.githooks/) (`commit-msg` + `pre-commit`, *zero dependency*) ke root repo lalu aktifkan dengan `git config core.hooksPath .githooks` (atau gunakan `lefthook`).
-3. **Workflow dari template organisasi:** buka tab **Actions → New workflow**, bagian *By Horas-Tech*:
+3. **Workflow dari template organisasi:** buka tab **Actions → New workflow**, bagian *By Horas-Tech*. Untuk repo baru, yang tersisa hanya CI dan `cek-versi-major`; sisanya *otomatis*:
    - **CI** (`ci-pnpm` atau `ci-bun`): minimal `typecheck`, `lint`, dan `test` pada setiap Pull Request;
-   - **request-review**: lalu isi variabel repo `REVIEWERS` (Settings → Secrets and variables → Actions → Variables) dengan akun tech lead;
+   - **request-review** (*otomatis*): lalu isi variabel repo `REVIEWERS` (Settings → Secrets and variables → Actions → Variables) dengan akun tech lead;
    - **cek-versi-major**: pengingat tiga bulanan versi major baru (repo pnpm);
-   - **pr-issue**: tanda merah pada PR yang belum menautkan issue (`Closes #n`); PR bot dan PR rilis dikecualikan;
-   - **board-status**: kartu issue pindah ke *In Review* saat PR siap direview dan kembali ke *In Progress* saat diminta perubahan. Butuh secret **repo** `PROJECT_TOKEN` (di GitHub Free, repo privat tidak bisa membaca secret organisasi): satu *fine-grained token* milik owner, *Resource owner* Horas-Tech, *Repository access* semua repo dengan izin **Issues** dan **Pull requests** *Read*, serta izin organisasi **Projects** *Read and write*; nilai yang sama diisi di tiap repo (Settings → Secrets and variables → Actions);
-   - **delete-merged-branch**: dan biarkan setelan *Automatically delete head branches* **mati** (setelan itu ikut menghapus `staging`).
+   - **pr-issue** (*otomatis*): tanda merah pada PR yang belum menautkan issue (`Closes #n`); PR bot dan PR rilis dikecualikan;
+   - **board-status** (*otomatis*): issue baru masuk board, lalu kartunya pindah ke *In Review* saat PR siap direview dan kembali ke *In Progress* saat diminta perubahan. Butuh secret **repo** `PROJECT_TOKEN` (di GitHub Free, repo privat tidak bisa membaca secret organisasi): satu *fine-grained token* milik owner, *Resource owner* Horas-Tech, *Repository access* semua repo dengan izin **Issues** dan **Pull requests** *Read*, serta izin organisasi **Projects** *Read and write*; nilai yang sama diisi di tiap repo (Settings → Secrets and variables → Actions), dan juga di repo `.github` supaya disalin otomatis ke repo baru;
+   - **delete-merged-branch** (*otomatis*): dan biarkan setelan *Automatically delete head branches* **mati** (setelan itu ikut menghapus `staging`).
 4. **`.github/CODEOWNERS`:** salin dari [CODEOWNERS.example](CODEOWNERS.example), arahkan area sensitif (CI, Docker, migrasi DB, auth) ke `@Horas-Tech/tech-leads`.
 5. **Board:** tambahkan repo ke board [Horas-Tech](https://github.com/orgs/Horas-Tech/projects/1), lalu pecah rencana jadi issue (satu issue besar per fase, tugas kecil sebagai *sub-issue*, *milestone* bila ada target tanggal). Issue fondasi (struktur repo, CI, skrip dev, akun bawaan) dikerjakan tech lead sebelum tim mulai.
 6. **Dependabot:** salin [dependabot.example.yml](dependabot.example.yml) ke `.github/dependabot.yml` dan sesuaikan `directories`. Tambalan keamanan digabung satu PR per folder, pembaruan minor/patch sebulan sekali, versi major tidak dibuatkan PR rutin.
