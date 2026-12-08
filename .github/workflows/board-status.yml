@@ -33,6 +33,7 @@ jobs:
           ORG: ${{ github.repository_owner }}
           PROJECT: ${{ inputs.project }}
           PR: ${{ github.event.pull_request.number }}
+          ISSUE: ${{ github.event.issue.number }}
           EVENT: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
           REVIEW_STATE: ${{ github.event.review.state }}

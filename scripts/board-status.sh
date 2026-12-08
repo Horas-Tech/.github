@@ -2,12 +2,31 @@
 # Menggeser kartu issue di board organisasi mengikuti keadaan PR yang menautkannya:
 #   Ready for review / minta review ulang -> In Review
 #   Request changes / kembali ke draft    -> In Progress
-# Merge -> Done sudah ditangani workflow bawaan board. Kartu yang belum ada di board ditambahkan.
+# Merge -> Done sudah ditangani workflow bawaan board. Kartu yang belum ada di board ditambahkan,
+# dan issue yang baru dibuat langsung dimasukkan ke board.
 #
 # Variabel: GH_TOKEN (izin Projects read & write di organisasi), REPO, PR, EVENT (nama event GitHub),
-#           ACTION (action event), REVIEW_STATE (untuk pull_request_review), ORG, PROJECT (nomor board),
+#           ACTION (action event), ISSUE (nomor issue untuk event issues), REVIEW_STATE (untuk
+#           pull_request_review), ORG, PROJECT (nomor board),
 #           DRY_RUN=1 untuk hanya menampilkan keputusan.
 set -euo pipefail
+
+owner="${REPO%/*}"; name="${REPO#*/}"
+
+# Issue baru: masukkan ke board. Kolomnya diatur workflow bawaan board (item baru -> Ready).
+if [ "$EVENT" = "issues" ]; then
+  project_id="$(gh api graphql -F org="$ORG" -F num="$PROJECT" -f query='
+    query($org: String!, $num: Int!) { organization(login: $org) { projectV2(number: $num) { id } } }' \
+    --jq '.data.organization.projectV2.id')"
+  issue_id="$(gh api graphql -F owner="$owner" -F name="$name" -F n="$ISSUE" -f query='
+    query($owner: String!, $name: String!, $n: Int!) { repository(owner: $owner, name: $name) { issue(number: $n) { id } } }' \
+    --jq '.data.repository.issue.id')"
+  if [ "${DRY_RUN:-0}" = "1" ]; then echo "DRY_RUN: issue #$ISSUE masuk board"; exit 0; fi
+  gh api graphql -F p="$project_id" -F c="$issue_id" -f query='
+    mutation($p: ID!, $c: ID!) { addProjectV2ItemById(input: {projectId: $p, contentId: $c}) { item { id } } }' >/dev/null
+  echo "Issue #$ISSUE masuk board."
+  exit 0
+fi
 
 status=""
 case "$EVENT:$ACTION" in
@@ -18,7 +37,6 @@ case "$EVENT:$ACTION" in
 esac
 if [ -z "$status" ]; then echo "Event $EVENT:$ACTION (${REVIEW_STATE:-}) tidak menggeser kartu."; exit 0; fi
 
-owner="${REPO%/*}"; name="${REPO#*/}"
 # Satu query, hasilnya baris-baris "draft <bool>", "issue <n>", lalu isi deskripsi (untuk "Closes #n").
 pr_query='query($owner: String!, $name: String!, $pr: Int!) {
   repository(owner: $owner, name: $name) {
