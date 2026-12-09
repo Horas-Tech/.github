@@ -17,6 +17,21 @@ Sumber lengkapnya [CONTRIBUTING.md](CONTRIBUTING.md). Kalau repo punya `CONTRIBU
 5. **Pesan commit singkat** gaya Conventional Commits (`feat(auth): ...`, `fix(api): ...`, `docs: ...`) atau bahasa Indonesia ringkas: apa yang berubah dan alasannya.
 6. **Satu PR, satu topik**, usahakan diff di bawah ±400 baris. Pekerjaan besar dipecah jadi beberapa PR atau sub-issue.
 
+7. **Bahasa:** issue, deskripsi PR, dan komentar ditulis dalam bahasa Indonesia mengikuti template repo; istilah teknis boleh tetap bahasa Inggris.
+
+## Urutan kerja dan perintahnya
+
+| Tahap | Perintah | Catatan |
+| :--- | :--- | :--- |
+| Mulai | `git switch <default> && git pull && git switch -c feat/<slug>` | Selalu dari branch default terbaru. |
+| Draft PR | `gh pr create --draft --base <default> --title "feat: ..." --body "Closes #<n>"` | Setelah commit pertama di-push. |
+| Siap review | `gh pr ready <pr>` | Setelah pengecekan lokal lulus, template PR lengkap, dan manusia setuju. Board pindah sendiri. |
+| CI merah | `gh pr checks <pr>`, lalu `gh run view <run-id> --log-failed` | Perbaiki penyebabnya dan push lagi. Jangan mematikan tes atau lint supaya hijau. |
+| Diminta perubahan | `gh pr view <pr> --comments` dan komentar per baris di `gh api repos/<owner>/<repo>/pulls/<pr>/comments` | Kerjakan tiap poin, balas komentarnya, push, lalu minta review ulang ke reviewer yang sama. |
+| Tertinggal dari branch default | `git fetch && git rebase origin/<default>` | Force push hanya ke branch kerja sendiri, dengan `--force-with-lease`. |
+
+Kartu board berpindah otomatis lewat workflow `board-status`; agent tidak memindahkan kartu dengan tangan.
+
 ## Dilarang
 
 - Merge atau approve PR, termasuk PR sendiri, dan memakai `gh pr merge --admin`. Merge dikerjakan manusia setelah CI hijau dan ada 1 approval.
@@ -24,6 +39,8 @@ Sumber lengkapnya [CONTRIBUTING.md](CONTRIBUTING.md). Kalau repo punya `CONTRIBU
 - Meng-commit `.env`, kata sandi, token, atau kunci API. Variabel baru didokumentasikan di `.env.example`.
 - Mengubah file migrasi database yang sudah ada. Perubahan skema selalu lewat migrasi baru dengan skrip resmi repo.
 - Mengubah `.github/workflows/`, CODEOWNERS, atau setelan repo kecuali issue-nya memang meminta itu.
+- Menempelkan token, kata sandi, isi `.env`, atau data pribadi pemakai ke issue, PR, komentar, atau log yang dibagikan.
+- Merge PR Dependabot atau PR rilis `staging` → `main`; itu tugas tech lead.
 - Mencari jalan memutar saat ditahan aturan (`branch-guard` membatalkan push, `pr-issue` merah, hook menolak commit). Berhenti, jelaskan ke manusia apa yang terjadi, dan tunggu keputusannya.
 
 ## Kasus khusus
