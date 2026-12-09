@@ -7,7 +7,11 @@ Sumber lengkapnya [CONTRIBUTING.md](CONTRIBUTING.md). Kalau repo punya `CONTRIBU
 ## Wajib
 
 1. **Jangan pernah commit atau push langsung ke `main` atau `staging`.** Buat branch `feat/<slug>`, `fix/<slug>`, `docs/<slug>`, `chore/<slug>`, atau `refactor/<slug>` dari branch default repo (`gh repo view --json defaultBranchRef`): `staging` di repo Two-Branch Flow, `main` di repo GitHub Flow.
-2. **Setiap pekerjaan berawal dari issue.** Tanyakan nomor issue ke manusia bila belum disebut; jangan mengarang nomor. Kalau belum ada issue, usulkan judul dan isinya, lalu buat setelah disetujui.
+2. **Setiap pekerjaan berawal dari issue.** Cari sendiri dulu, jangan menebak nomor:
+   - issue yang sudah ditugaskan ke manusianya: `gh issue list --assignee @me`;
+   - issue yang cocok dengan pekerjaannya: `gh issue list --search "<kata kunci>"`, atau kolom **Ready** di board yang belum punya pemegang.
+
+   Tunjukkan yang cocok, lalu **biarkan manusia memilih** issue yang diambil. Setelah dipilih, assign ke manusianya dan tulis komentar "saya kerjakan" di issue. Jangan mengambil issue yang sudah dipegang orang lain. Kalau tidak ada yang cocok, usulkan judul dan isi issue baru, lalu buat setelah disetujui.
 3. **Draft PR sejak commit pertama**, base branch default, dengan `Closes #<nomor>` di deskripsi (bukan di judul). Sebelum *Ready for review*, lengkapi template PR: apa yang berubah dan alasannya, cara mengecek, bukti (output tes atau screenshot).
 4. **Jalankan pengecekan repo sebelum push**: typecheck, lint, dan tes yang relevan. Tambahkan tes untuk fitur atau bug yang diubah. Laporkan hasil sebenarnya, termasuk yang gagal.
 5. **Pesan commit singkat** gaya Conventional Commits (`feat(auth): ...`, `fix(api): ...`, `docs: ...`) atau bahasa Indonesia ringkas: apa yang berubah dan alasannya.
