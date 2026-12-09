@@ -24,10 +24,30 @@ feat/* atau fix/*  ──(PR + CI + Review)──►  main  ──►  deploy / 
 
 ### C. Hotfix Darurat Produksi
 ```text
-main ──► hotfix/<singkat> ──(PR + CI)──► main ──(merge balik)──► staging
+main ──► hotfix/<singkat> ──(PR + CI + review)──► main ──(PR merge balik)──► staging
 ```
-- Cabangkan dari `main` agar fitur belum matang di `staging` tidak ikut naik.
-- Setelah di-merge ke `main`, **wajib merge balik `main` ke `staging`** agar perbaikan tidak hilang pada rilis berikutnya.
+- Cabangkan dari `main` agar fitur belum matang di `staging` tidak ikut naik: `git switch main && git pull && git switch -c hotfix/<singkat>`, lalu buka PR dengan base `main` (`gh pr create --base main`).
+- PR hotfix di-merge dengan **Squash and Merge**, lalu diberi tag *patch* ([bagian 6](#6-rilis--versioning-semver)).
+- Setelah masuk `main`, **wajib merge balik** agar perbaikan tidak hilang pada rilis berikutnya: buka PR dari `main` ke `staging` (halaman *Compare*, base `staging` ← compare `main`) dan merge dengan **Create a Merge Commit**.
+- Tulis `Closes #n` di PR hotfix **dan** di PR merge balik. Branch default repo Two-Branch Flow adalah `staging`, jadi issue baru tertutup otomatis saat PR merge balik masuk.
+- Repo GitHub Flow tidak punya `staging`: hotfix cukup PR `fix/*` biasa ke `main`.
+
+### D. Pindah Alur di Repo yang Sudah Berjalan
+Dikerjakan tech lead (perlu akses Settings repo). Kabari tim lebih dulu, karena branch asal untuk branch kerja ikut berubah.
+
+**GitHub Flow → Two-Branch Flow** (repo mulai punya server uji atau tahap QA/UAT):
+1. Buat branch `staging` dari `main` (menu branch → *View all branches* → *New branch*).
+2. Settings → General → *Default branch* → ganti ke `staging`.
+3. Hapus topic `github-flow` di bagian **About** bila ada, lalu perbarui alur di `README.md`.
+4. PR yang masih terbuka ke `main` diganti tujuannya ke `staging` (tombol *Edit* di samping judul PR → pilih base).
+
+**Two-Branch Flow → GitHub Flow** (repo tidak lagi butuh tahap uji):
+1. Rilis isi `staging` dulu: PR `staging` → `main` dengan **Create a Merge Commit**.
+2. PR yang masih terbuka ke `staging` diganti tujuannya ke `main`.
+3. Settings → General → *Default branch* → ganti ke `main`.
+4. Hapus branch `staging`, beri topic `github-flow`, lalu perbarui alur di `README.md`.
+
+Jangan hapus `staging` sebelum langkah 1 dan 2: commit yang belum dirilis tidak ikut naik, dan PR yang masih mengarah ke `staging` ditutup GitHub.
 
 ---
 
@@ -41,6 +61,8 @@ main ──► hotfix/<singkat> ──(PR + CI)──► main ──(merge balik
 - **Strategi Merge:**
   - `feat/*` → `staging` (atau `main` di GitHub Flow): gunakan **Squash and Merge** agar histori tetap rapi.
   - `staging` → `main`: gunakan **Create a Merge Commit** *(jangan di-squash)* supaya Git menjaga silsilah commit bersama dan tidak memicu konflik berulang di rilis berikutnya.
+  - `hotfix/*` → `main`: **Squash and Merge**; merge balik `main` → `staging`: **Create a Merge Commit**.
+- Tombol merge GitHub mengingat cara yang terakhir kamu pakai. Baca tulisannya sebelum klik, dan ganti lewat panah di samping tombol bila tidak sesuai.
 
 ---
 
@@ -229,7 +251,7 @@ Yang **disiapkan manual** (repo baru: ikuti issue checklist; langkah bertanda *o
    - **cek-versi-major**: pengingat tiga bulanan versi major baru (repo pnpm);
    - **pr-issue** (*otomatis*): tanda merah pada PR yang belum menautkan issue (`Closes #n`); PR bot dan PR rilis dikecualikan;
    - **board-status** (*otomatis*): issue baru masuk board, lalu kartunya pindah ke *In Review* saat PR siap direview dan kembali ke *In Progress* saat diminta perubahan. Butuh secret **repo** `PROJECT_TOKEN` (di GitHub Free, repo privat tidak bisa membaca secret organisasi): satu *fine-grained token* milik owner, *Resource owner* Horas-Tech, *Repository access* semua repo dengan izin **Issues** dan **Pull requests** *Read*, serta izin organisasi **Projects** *Read and write*; nilai yang sama diisi di tiap repo (Settings → Secrets and variables → Actions), dan juga di repo `.github` supaya disalin otomatis ke repo baru;
-   - **delete-merged-branch** (*otomatis*): dan biarkan setelan *Automatically delete head branches* **mati** (setelan itu ikut menghapus `staging`).
+   - **delete-merged-branch** (*otomatis*): dan biarkan setelan *Automatically delete head branches* **mati** (setelan itu ikut menghapus `staging`). Workflow ini dibaca dari branch tujuan PR, jadi harus ada di `staging` **dan** `main`. Di repo lama, pasang lewat PR ke `staging`; workflow itu ikut naik ke `main` pada rilis berikutnya, dan sampai saat itu branch hotfix dihapus manual.
 4. **`.github/CODEOWNERS`:** salin dari [CODEOWNERS.example](CODEOWNERS.example), arahkan area sensitif (CI, Docker, migrasi DB, auth) ke `@Horas-Tech/tech-leads`.
 5. **Board:** tambahkan repo ke board [Horas-Tech](https://github.com/orgs/Horas-Tech/projects/1), lalu pecah rencana jadi issue (satu issue besar per fase, tugas kecil sebagai *sub-issue*, *milestone* bila ada target tanggal). Issue fondasi (struktur repo, CI, skrip dev, akun bawaan) dikerjakan tech lead sebelum tim mulai.
 6. **Dependabot:** salin [dependabot.example.yml](dependabot.example.yml) ke `.github/dependabot.yml` dan sesuaikan `directories`. Tambalan keamanan digabung satu PR per folder, pembaruan minor/patch sebulan sekali, versi major tidak dibuatkan PR rutin.
