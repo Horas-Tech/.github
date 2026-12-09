@@ -2,6 +2,14 @@
 
 Standar bawaan untuk seluruh repositori di organisasi **Horas-Tech**. Jika suatu repositori memiliki berkas `CONTRIBUTING.md` sendiri (misalnya aturan migrasi DB atau perintah uji khusus), ikuti aturan spesifik di repositori tersebut bersama standar umum di bawah ini.
 
+**Memakai AI agent** (Claude Code, Codex, Gemini CLI, Cursor, dll.)? Pasang [`AGENTS.md`](AGENTS.md) sekali di aturan global agent-mu, supaya agent mengikuti aturan ini di semua repo Horas-Tech:
+1. Clone repo ini, mis. `git clone https://github.com/Horas-Tech/.github.git ~/horas-tech-panduan`, lalu `git pull` sesekali agar ikut versi terbaru.
+2. Tambahkan satu baris ke file aturan global agent: `~/.claude/CLAUDE.md` (Claude Code), `~/.codex/AGENTS.md` (Codex), `~/.gemini/GEMINI.md` (Gemini CLI), atau *Settings → Rules → User Rules* (Cursor):
+   > Saat bekerja di repo github.com/Horas-Tech/*, baca dan ikuti ~/horas-tech-panduan/AGENTS.md beserta CONTRIBUTING.md di folder yang sama.
+
+   Claude Code bisa langsung mengimpor isinya dengan baris `@~/horas-tech-panduan/AGENTS.md`.
+3. Agent tetap alat bantu: kamu yang bertanggung jawab atas isi commit dan PR, dan merge tetap dikerjakan manusia.
+
 ---
 
 ## 1. Alur Branch
