@@ -11,6 +11,10 @@
 #   - merge dari pull request ke branch ini yang punya >= 1 approval     -> diizinkan
 #   - selain itu (push langsung, force push, merge tanpa approval)       -> dibatalkan + issue peringatan
 #
+# Khusus staging: PR fitur wajib "Squash and merge" (satu commit baru). Merge commit atau rebase dari branch
+# selain main (back-merge main -> staging tetap merge commit) dibatalkan untuk anggota biasa; untuk
+# admin/maintain tidak dibatalkan tetapi dilaporkan lewat issue.
+#
 # Membatalkan = membuat commit baru yang isinya kembali ke keadaan sebelum push (riwayat tidak ditulis ulang),
 # atau untuk force push, mengembalikan branch ke commit sebelumnya. Commit yang dibatalkan tetap bisa diambil
 # dari SHA yang dicatat di issue.
@@ -52,10 +56,44 @@ merged_pr() {
     --jq "[.[] | select(.merged_at != null and .base.ref == \"$BRANCH\" and .merge_commit_sha == \"$AFTER\")][0].number // empty"
 }
 
+# Cetak alasan bila PR $1 masuk staging tidak dengan squash; kosong bila sesuai aturan atau tidak bisa dicek.
+# Squash = tepat satu commit baru dengan satu parent. Back-merge dari main boleh memakai merge commit.
+squash_violation() {
+  [ "$BRANCH" = "staging" ] || return 0
+  local head parents count
+  head="$(gh api "repos/$REPO/pulls/$1" --jq '.head.ref' 2>/dev/null)" || return 0
+  [ "$head" = "main" ] && return 0
+  parents="$(gh api "repos/$REPO/commits/$AFTER" --jq '.parents | length' 2>/dev/null)" || return 0
+  count="$(gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq '.total_commits' 2>/dev/null)" || return 0
+  if [ "${parents:-1}" -gt 1 ]; then
+    echo "merge PR #$1 dengan merge commit, bukan squash"
+  elif [ "${count:-1}" -gt 1 ]; then
+    echo "merge PR #$1 dengan rebase ($count commit), bukan squash"
+  fi
+}
+
 for r in $BYPASS_ROLES; do
   [ "$role" = "$r" ] || continue
-  if [ "${FORCED:-false}" != "true" ] && [ -n "$(merged_pr)" ]; then
-    note "Merge PR oleh \`$ACTOR\` (peran \`$role\`): diizinkan."
+  pr=""
+  if [ "${FORCED:-false}" != "true" ]; then pr="$(merged_pr)"; fi
+  if [ -n "$pr" ]; then
+    violation="$(squash_violation "$pr")"
+    if [ -z "$violation" ]; then
+      note "Merge PR #$pr oleh \`$ACTOR\` (peran \`$role\`): diizinkan."
+      exit 0
+    fi
+    note "Merge PR #$pr oleh \`$ACTOR\` (peran \`$role\`): $violation. Diizinkan sebagai bypass, dilaporkan lewat issue."
+    if [ "$DRY_RUN" = "1" ]; then exit 0; fi
+    body="@$ACTOR melakukan **$violation** ke \`$BRANCH\` (\`$BEFORE..$AFTER\`). Perannya \`$role\`, jadi merge ini **tidak dibatalkan**; kodenya tetap sama, hanya riwayat \`$BRANCH\` memuat semua commit branch itu satu per satu.
+
+PR dari \`feat/*\`/\`fix/*\` ke \`$BRANCH\` memakai **Squash and merge** ([CONTRIBUTING bagian 4](https://github.com/Horas-Tech/.github/blob/main/CONTRIBUTING.md)) supaya satu PR menjadi satu commit yang mudah dibaca dan dibatalkan. Merge commit hanya untuk \`staging\` → \`main\` dan back-merge \`main\` → \`staging\`.
+
+Tidak perlu diperbaiki; tutup issue ini setelah dibaca.
+
+cc @Horas-Tech/tech-leads"
+    gh issue create -R "$REPO" --title "branch-guard: PR #$pr masuk $BRANCH tanpa squash oleh $ACTOR (tidak dibatalkan)" --body "$body" >/dev/null \
+      || echo "::warning::Issue tidak bisa dibuat (fitur Issues mati?)."
+    echo "::warning::$violation ke $BRANCH oleh $ACTOR: diizinkan sebagai bypass, dilaporkan lewat issue."
     exit 0
   fi
   # Bypass tetap diizinkan (hotfix darurat, perbaikan branch), tetapi tidak boleh lolos tanpa jejak.
@@ -90,11 +128,15 @@ else
     approvals="$(gh api --paginate "repos/$REPO/pulls/$pr/reviews?per_page=100" --jq '.[] | "\(.user.login) \(.state)"' \
       | awk -v a="$author" '$1 != a && $2 != "COMMENTED" && $2 != "PENDING" { s[$1] = $2 }
                             END { n = 0; for (u in s) if (s[u] == "APPROVED") n++; print n }')"
-    if [ "${approvals:-0}" -ge 1 ]; then
-      note "Merge PR #$pr oleh \`$ACTOR\` dengan $approvals approval: diizinkan."
-      exit 0
+    if [ "${approvals:-0}" -lt 1 ]; then
+      reason="merge PR #$pr tanpa approval"
+    else
+      reason="$(squash_violation "$pr")"
+      if [ -z "$reason" ]; then
+        note "Merge PR #$pr oleh \`$ACTOR\` dengan $approvals approval: diizinkan."
+        exit 0
+      fi
     fi
-    reason="merge PR #$pr tanpa approval"
   fi
 fi
 
@@ -127,6 +169,17 @@ Ajukan ulang lewat pull request; commit aslinya masih bisa diambil dari $AFTER."
 fi
 rm -rf "$work"
 
+# Setelah commit pembatalan, AFTER sudah menjadi leluhur branch, jadi branch baru dari AFTER tidak membawa
+# perubahan apa pun ke PR. Ajukan ulang dengan membalik commit pembatalannya di atas branch terbaru.
+if [ "${FORCED:-false}" = "true" ] || [ "$undone" != 1 ]; then
+  resubmit="git fetch origin $AFTER
+git switch -c fix/ajukan-ulang $AFTER"
+else
+  resubmit="git fetch origin
+git switch -c fix/ajukan-ulang origin/$BRANCH
+git revert --no-edit $undo"
+fi
+
 if [ "$undone" = 1 ]; then
   title="branch-guard: $reason ke $BRANCH dibatalkan"
   status="$how"
@@ -143,9 +196,8 @@ Alur yang berlaku ada di [CONTRIBUTING](https://github.com/Horas-Tech/.github/bl
 
 Untuk mengajukan ulang perubahan tadi:
 \`\`\`bash
-git fetch origin $AFTER
-git switch -c fix/ajukan-ulang $AFTER
-git push -u origin fix/ajukan-ulang   # lalu buka pull request ke $BRANCH
+$resubmit
+git push -u origin fix/ajukan-ulang   # lalu buka pull request ke $BRANCH, merge dengan Squash and merge
 \`\`\`
 
 cc @Horas-Tech/tech-leads"
@@ -153,7 +205,7 @@ cc @Horas-Tech/tech-leads"
 gh issue create -R "$REPO" --title "$title" --body "$body" >/dev/null \
   || echo "::warning::Issue tidak bisa dibuat (fitur Issues mati?)."
 if [ -n "$pr" ]; then
-  gh pr comment "$pr" -R "$REPO" --body "branch-guard: merge PR ini ke \`$BRANCH\` dibatalkan karena belum ada approval dari reviewer selain penulis. $status" >/dev/null || true
+  gh pr comment "$pr" -R "$REPO" --body "branch-guard: merge PR ini ke \`$BRANCH\` dibatalkan ($reason). $status Cara mengajukan ulang ada di issue yang dibuat branch-guard." >/dev/null || true
 fi
 
 echo "::error::$title"

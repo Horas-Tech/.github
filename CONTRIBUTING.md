@@ -274,12 +274,14 @@ Organisasi memakai paket **GitHub Free**: *branch protection* dan *ruleset* tida
 | Lapisan | Mencegah | Bisa dilewati? |
 | :--- | :--- | :--- |
 | Hook lokal (`husky` / `.githooks`) | commit langsung ke `main`/`staging`, pesan commit tidak sesuai format | ya, dengan `--no-verify` |
-| **`branch-guard`** (server, GitHub Actions) | push langsung, *force push*, dan merge PR tanpa approval ke `main`/`staging` | oleh owner org, `tech-leads`, dan role `admin`/`maintain` di repo; mereka tetap wajib lewat PR (bagian 4) |
+| **`branch-guard`** (server, GitHub Actions) | push langsung, *force push*, dan merge PR tanpa approval ke `main`/`staging`; PR fitur yang masuk `staging` tanpa *Squash and merge* | oleh owner org, `tech-leads`, dan role `admin`/`maintain` di repo; mereka tetap wajib lewat PR (bagian 4) |
 | `request-review` | PR terlewat tanpa reviewer | — |
 | `pr-issue` | PR tanpa issue (pekerjaan tidak tercatat di board) | ya: hanya tanda merah, reviewer menahan approve sampai issue ditautkan |
 | Ruleset asli (repo **publik**: `.github`, `museum-perkebunan-indonesia`) | push langsung, *force push*, dan hapus `main`/`staging` ditolak GitHub sebelum terjadi; merge wajib 1 approval | owner org kapan saja; `tech-leads` hanya lewat PR (boleh merge tanpa approval) |
 
 Cara kerja `branch-guard`: setiap push ke `main`/`staging` diperiksa. Bila tidak berasal dari PR yang punya minimal 1 approval (dan pelakunya bukan owner, tech lead, atau `admin`/`maintain` repo), perubahan itu **dibatalkan otomatis** dengan commit `revert:` (atau branch dikembalikan ke posisi sebelumnya untuk *force push*), lalu dibuat issue yang menandai pelaku dan `@Horas-Tech/tech-leads`. Commit aslinya tidak hilang; cara mengajukannya ulang lewat PR tertulis di issue tersebut.
+
+Khusus `staging`, PR dari branch selain `main` wajib di-merge dengan **Squash and merge** (bagian 4). Merge commit atau *rebase and merge* ke `staging` dibatalkan dengan cara yang sama untuk anggota biasa; untuk owner, tech lead, dan `admin`/`maintain` tidak dibatalkan tetapi dilaporkan lewat issue. Back-merge `main` → `staging` setelah hotfix tetap memakai merge commit dan tidak diperiksa.
 
 Batasannya, karena pemeriksaan terjadi **sesudah** push:
 - tombol *Merge* tetap bisa diklik; pembatalan baru terjadi beberapa detik kemudian;
